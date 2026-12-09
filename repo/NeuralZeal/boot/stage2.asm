@@ -224,7 +224,7 @@ load_payload:
 .loop:
     test ebx, ebx
     jz .done
-    mov ecx, 64
+    mov ecx, 63                  ; stay within conservative legacy BIOS USB transfer limit
     cmp ecx, ebx
     jbe .c1
     mov ecx, ebx
