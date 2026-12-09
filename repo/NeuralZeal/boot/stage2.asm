@@ -121,6 +121,26 @@ serial_init:
     out dx, al
     ret
 
+; Print EAX as eight hexadecimal digits to VGA and COM1.
+print_hex32:
+    push eax
+    push ebx
+    mov ebx, eax
+    mov eax, ebx
+    shr eax, 24
+    call print_hex8
+    mov eax, ebx
+    shr eax, 16
+    call print_hex8
+    mov eax, ebx
+    shr eax, 8
+    call print_hex8
+    mov eax, ebx
+    call print_hex8
+    pop ebx
+    pop eax
+    ret
+
 ; Print AL as two hexadecimal digits to VGA and COM1.
 print_hex8:
     push ax
@@ -276,6 +296,73 @@ load_payload:
     xor ax, ax
     mov ds, ax
     mov es, ax
+
+    ; Diagnostic: show BIOS drive, payload LBA/count, and EDD-reported size.
+    mov si, msg_dbg_drive
+    call print
+    mov al, [boot_drive]
+    call print_hex8
+    mov si, msg_dbg_lba
+    call print
+    mov eax, [CFG + 4]
+    call print_hex32
+    mov si, msg_dbg_count
+    call print
+    mov eax, [CFG + 8]
+    call print_hex32
+
+    mov word [edd_params], 30
+    push ds
+    push es
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
+    mov si, edd_params
+    mov dl, [boot_drive]
+    mov ah, 0x48
+    int 0x13
+    pop es
+    pop ds
+    jc .edd_bad
+    mov si, msg_dbg_edd
+    call print
+    mov eax, [edd_params + 16]
+    call print_hex32
+    jmp .edd_done
+.edd_bad:
+    mov si, msg_dbg_edd_err
+    call print
+    mov al, ah
+    call print_hex8
+.edd_done:
+    ; Probe a known-good low LBA using the same DAP buffer and destination.
+    mov word [dap + 2], 1
+    mov dword [dap + 8], 1
+    mov dword [dap + 12], 0
+    mov word [dap + 4], 0
+    mov word [dap + 6], CHUNK_SEG
+    push ds
+    push es
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
+    mov si, dap
+    mov dl, [boot_drive]
+    mov ah, 0x42
+    int 0x13
+    pop es
+    pop ds
+    jc .probe_bad
+    mov si, msg_dbg_probe_ok
+    call print
+    jmp .probe_done
+.probe_bad:
+    mov [bios_status], ah
+    mov si, msg_dbg_probe_err
+    call print
+    mov al, [bios_status]
+    call print_hex8
+.probe_done:
     mov eax, [CFG + 4]
     mov [cur_lba], eax
     mov eax, [CFG + 20]
@@ -795,6 +882,8 @@ cat_lba:    dd 0
 cur_lba:    dd 0
 cur_dst:    dd 0
 bios_status: db 0
+edd_params: dw 30
+            times 28 db 0
 mv_words:   dw 0
 best_target: dd 0
 old_int13:  dd 0
@@ -821,5 +910,12 @@ msg_ecfg:    db 'E:cfg', 0
 msg_eram:    db 'E:ram', 0
 msg_eread:   db 'E:read', 0
 msg_emove:   db 'E:move', 0
+msg_dbg_drive:    db ' D=', 0
+msg_dbg_lba:      db ' L=', 0
+msg_dbg_count:    db ' N=', 0
+msg_dbg_edd:      db ' EDD=', 0
+msg_dbg_edd_err:  db ' EDDERR=', 0
+msg_dbg_probe_ok: db ' P1OK', 0
+msg_dbg_probe_err: db ' P1E=', 0
 
 times 63 * 512 - ($ - $$) db 0
