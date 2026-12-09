@@ -37,6 +37,7 @@ entry:
     mov ss, ax
     mov sp, 0x7000
     mov [boot_drive], dl
+    call serial_init
     mov di, CFG
     mov cx, 16                  ; 32 bytes config
     rep movsw
@@ -76,6 +77,31 @@ halt:
     jmp halt
 
 ; ---------------------------------------------------------------------------
+; Initialize COM1 at 115200 8N1 for serial diagnostics.
+serial_init:
+    mov dx, 0x3F9
+    xor al, al
+    out dx, al
+    mov dx, 0x3FB
+    mov al, 0x80
+    out dx, al
+    mov dx, 0x3F8
+    mov al, 1
+    out dx, al
+    mov dx, 0x3F9
+    xor al, al
+    out dx, al
+    mov dx, 0x3FB
+    mov al, 3
+    out dx, al
+    mov dx, 0x3FA
+    mov al, 0xC7
+    out dx, al
+    mov dx, 0x3FC
+    mov al, 0x0B
+    out dx, al
+    ret
+
 ; print: ASCIIZ DS:SI -> INT 10h + COM1 mirror
 print:
     pusha
