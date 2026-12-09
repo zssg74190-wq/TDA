@@ -80,7 +80,7 @@ diff --git a/src/Kernel/KStart16.ZC b/src/Kernel/KStart16.ZC
 diff --git a/src/Kernel/BlkDev/DiskBlkDev.ZC b/src/Kernel/BlkDev/DiskBlkDev.ZC
 --- a/src/Kernel/BlkDev/DiskBlkDev.ZC
 +++ b/src/Kernel/BlkDev/DiskBlkDev.ZC
-@@ -55,16 +55,25 @@
+@@ -52,16 +52,25 @@
  			case BDT_RAM:
  				if (!bd->RAM_disk)
  				{
