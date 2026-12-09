@@ -82,6 +82,25 @@ halt:
     hlt
     jmp halt
 
+; Configure COM1 at 115200 8N1 for serial boot diagnostics.
+serial_init:
+    mov dx, 0x3F9
+    xor al, al
+    out dx, al
+    mov dx, 0x3FB
+    mov al, 0x80
+    out dx, al
+    mov dx, 0x3F8
+    mov al, 1
+    out dx, al
+    mov dx, 0x3F9
+    xor al, al
+    out dx, al
+    mov dx, 0x3FB
+    mov al, 3
+    out dx, al
+    ret
+
 ; print: ASCIIZ at DS:SI -> INT 10h teletype + COM1 mirror (for QEMU -serial)
 print:
     pusha
