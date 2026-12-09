@@ -218,10 +218,21 @@ check_ram:
     xor ebx, ebx
     mov di, 0x1000
 .loop:
+    ; Re-establish real-mode segments around BIOS E820 calls. Some firmware
+    ; does not reliably preserve DS/ES; both the map buffer and our globals
+    ; are addressed through segment zero.
+    push ds
+    push es
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
+    mov di, 0x1000
     mov eax, 0xE820
     mov edx, 0x534D4150
     mov ecx, 24
     int 0x15
+    pop es
+    pop ds
     jc .done
     cmp eax, 0x534D4150
     jne .done
@@ -260,6 +271,11 @@ check_ram:
 ; load_payload: chunked INT 13h reads + INT 15h 87h moves to high RAM
 load_payload:
     pusha
+    ; INT 15h E820 above is firmware code; normalize DS:ES before using the
+    ; DAP and stage2 globals.
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
     mov eax, [CFG + 4]
     mov [cur_lba], eax
     mov eax, [CFG + 20]
@@ -282,17 +298,33 @@ load_payload:
     mov word [dap + 6], CHUNK_SEG
     mov di, 3
 .retry:
+    ; Keep DS:SI pointed at the real-mode DAP and restore segments even if
+    ; the BIOS disk service does not preserve them.
+    push ds
+    push es
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
     mov si, dap
     mov dl, [boot_drive]
     mov ah, 0x42
     int 0x13
+    pop es
+    pop ds
     jnc .ok
     mov [bios_status], ah
     dec di
     jz err_read
+    push ds
+    push es
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
     mov ah, 0x00
     mov dl, [boot_drive]
     int 0x13
+    pop es
+    pop ds
     jmp .retry
 .ok:
     movzx ecx, word [dap + 2]
