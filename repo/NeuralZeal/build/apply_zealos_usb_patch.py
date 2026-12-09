@@ -16,11 +16,18 @@ def replace_once(relpath: str, old: str, new: str, label: str) -> None:
     path = root / relpath
     if not path.is_file():
         raise SystemExit(f"missing ZealOS source file: {path}")
-    text = path.read_text(encoding="utf-8")
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8")
+        encoding = "utf-8"
+    except UnicodeDecodeError:
+        # Older ZealOS .ZC sources may contain legacy single-byte characters.
+        text = raw.decode("latin-1")
+        encoding = "latin-1"
     count = text.count(old)
     if count != 1:
         raise SystemExit(f"{label}: expected exactly one source match in {relpath}, found {count}")
-    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    path.write_bytes(text.replace(old, new, 1).encode(encoding))
 
 # 1. Reserve the RAM-resident ISO in the BIOS E820 map before page allocator
 #    initialization. Stage2 writes NZRD at physical 0x700 and places the ISO
