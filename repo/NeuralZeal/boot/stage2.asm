@@ -145,10 +145,10 @@ print_hex32:
 print_hex8:
     push ax
     push bx
-    mov bl, al
+    mov [hex_byte], al
     shr al, 4
     call print_hex_nibble
-    mov al, bl
+    mov al, [hex_byte]
     and al, 0x0F
     call print_hex_nibble
     pop bx
@@ -884,6 +884,7 @@ cat_lba:    dd 0
 cur_lba:    dd 0
 cur_dst:    dd 0
 bios_status: db 0
+hex_byte:   db 0
 edd_params: dw 30
             times 28 db 0
 mv_words:   dw 0
