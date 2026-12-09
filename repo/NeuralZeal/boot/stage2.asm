@@ -38,8 +38,22 @@ entry:
     mov sp, 0x7000
     mov [boot_drive], dl
     call serial_init
-    ; Stage1 is loaded at 0000:7C00 and config is fixed at offset 0x180.
-    ; Read it directly from physical 0x7D80; do not depend on BIOS-clobbered SI.
+    ; Stage1 is loaded at 0000:7C00; config is expected at physical 0x7D80.
+    ; Print the source magic bytes before copying to reveal address/layout faults.
+    push si
+    push cx
+    mov si, 0x7D80
+    mov cx, 4
+dbg_cfg_magic:
+    lodsb
+    mov ah, 0x0E
+    mov bx, 0x0007
+    int 0x10
+    mov dx, 0x3F8
+    out dx, al
+    loop dbg_cfg_magic
+    pop cx
+    pop si
     mov si, 0x7D80
     mov di, CFG
     mov cx, 16                  ; 32 bytes config
