@@ -1,0 +1,160 @@
+diff --git a/src/Kernel/KStart16.ZC b/src/Kernel/KStart16.ZC
+index 0000000..0000000 100644
+--- a/src/Kernel/KStart16.ZC
++++ b/src/Kernel/KStart16.ZC
+@@ -246,7 +246,7 @@
+ 
+ //Get E820 memory map.
+-		MOV 	CX,  MEM_E820_ENTRIES_NUM - 1 //Leave one to terminate
++		MOV 	CX,  MEM_E820_ENTRIES_NUM - 2 //Leave one for NZRD reservation and one to terminate
+ 		XOR 	EBX, EBX
+ 		PUSH	DS
+ 		POP		ES
+@@ -266,6 +266,64 @@
+ 		SUB 	SP,  2
+ @@50: 	ADD		SP,  2 //if called failed we want to nullify the PUSHed CX value.
+ 
++//If NZUSB supplied an ISO image in high RAM, reserve it in the E820 map.
++//The image is placed at the top of a usable E820 range, so truncating that
++//range and appending one reserved entry leaves all other RAM available.
++		PUSH	DS
++		XOR		AX, AX
++		MOV		DS, AX
++		CMP		U32 [0x700], 0x44525A4E // 'NZRD'
++		JE		@@74
++		POP		DS
++		JMP		@@75
++@@74:	MOV		EBP, U32 [0x708] // RAM ISO physical base
++		MOV		ESI, U32 [0x710] // RAM ISO byte size
++		POP		DS
++		MOV		DI, MEM_E820
++@@76:	MOV		CL, CMemE820.type[DI]
++		TEST	CL, CL
++		JZ		@@72
++		CMP		CL, 1
++		JNE		@@77
++		MOV		EBX, CMemE820.base[DI]
++		MOV		ECX, CMemE820.base+4[DI]
++		TEST	ECX, ECX
++		JNZ		@@77
++		CMP		EBX, EBP
++		JA		@@77
++		MOV		EAX, CMemE820.len[DI]
++		MOV		EDX, CMemE820.len+4[DI]
++		ADD		EAX, EBX
++		ADC		EDX, ECX
++		TEST	EDX, EDX
++		JNZ		@@78
++		CMP		EAX, EBP
++		JBE		@@77
++@@78:	MOV		EAX, EBP
++		SUB		EAX, EBX
++		MOV		CMemE820.len[DI], EAX
++		MOV		U32 CMemE820.len+4[DI], 0
++		MOV		DI, MEM_E820
++@@79:	MOV		CL, CMemE820.type[DI]
++		TEST	CL, CL
++		JZ		@@80
++		ADD		DI, sizeof(CMemE820)
++		JMP		@@79
++@@80:	MOV		EAX, EBP
++		MOV		CMemE820.base[DI], EAX
++		MOV		U32 CMemE820.base+4[DI], 0
++		MOV		EAX, ESI
++		MOV		CMemE820.len[DI], EAX
++		MOV		U32 CMemE820.len+4[DI], 0
++		MOV		U8 CMemE820.type[DI], 2 // reserved
++		JMP		@@75
++@@77:	ADD		DI, sizeof(CMemE820)
++		JMP		@@76
++@@72:	//Descriptor did not match an E820 usable range: disable NZUSB mount.
++		PUSH	DS
++		XOR		AX, AX
++		MOV		DS, AX
++		MOV		U32 [0x700], 0
++		POP		DS
++@@75:
++
+ //Find max of E820 to set mapped space.
+ 		XOR 	EAX, EAX
+ 		XOR 	EDX, EDX
+@@ -0,0 +0,0 @@
+diff --git a/src/Kernel/BlkDev/DiskBlkDev.ZC b/src/Kernel/BlkDev/DiskBlkDev.ZC
+index 0000000..0000000 100644
+--- a/src/Kernel/BlkDev/DiskBlkDev.ZC
++++ b/src/Kernel/BlkDev/DiskBlkDev.ZC
+@@ -55,16 +55,24 @@
+ 			case BDT_RAM:
+ 				if (!bd->RAM_disk)
+ 				{
+ 					bd->RAM_disk = SysMAlloc((bd->max_blk + 1) << BLK_SIZE_BITS);
+ 					bd->max_blk = MSize(bd->RAM_disk) >> BLK_SIZE_BITS - 1;
+ 				}
+-				drive->fs_type = FSt_REDSEA;
+-				drive->size = bd->max_blk + 1 - bd->drv_offset;
+-				if (RedSeaValidate(bd->first_drive_let))
+-					RedSeaInit(drive);
+-				else
+-					RedSeaFormat(bd->first_drive_let);
+-				res = TRUE;
++				if (bd->blk_size == DVD_BLK_SIZE)
++				{//NZUSB: RAM-backed El Torito ISO, mounted through the native ISO/RedSea probe.
++					drive->fs_type = FSt_ISO9660;
++					drive->size = bd->max_blk + 1;
++					res = ISOInit(drive, 0);
++				}
++				else
++				{
++					drive->fs_type = FSt_REDSEA;
++					drive->size = bd->max_blk + 1 - bd->drv_offset;
++					if (RedSeaValidate(bd->first_drive_let))
++						RedSeaInit(drive);
++					else
++						RedSeaFormat(bd->first_drive_let);
++					res = TRUE;
++				}
+ 				break;
+ 
+ 			case BDT_ISO_FILE_READ:
+diff --git a/src/Kernel/KMain.ZC b/src/Kernel/KMain.ZC
+index 0000000..0000000 100644
+--- a/src/Kernel/KMain.ZC
++++ b/src/Kernel/KMain.ZC
+@@ -145,6 +145,23 @@
+ 
++U0 NZUsbRamImageMount()
++{
++	U32		*desc = 0x700;
++	CBlkDev	*bd;
++	I64		bytes;
++
++	if (desc[0] != 0x44525A4E) // 'NZRD'
++		return;
++	bytes = desc[4];
++	if (bytes < 65536)
++		return;
++
++	bd = BlkDevNextFreeSlot('A', BDT_RAM);
++	bd->RAM_disk = (U8 *)desc[2];
++	bd->max_blk = ((bytes + BLK_SIZE - 1) >> BLK_SIZE_BITS) - 1;
++	bd->blk_size = DVD_BLK_SIZE;
++	if (BlkDevAdd(bd, I64_MIN, TRUE, TRUE))
++		blkdev.boot_drive_let = 'A';
++}
++
+ U0 KMain()
+ {//Continued from $LK,"KStart64.ZC",A="FF:::/Kernel/KStart64.ZC,I32 &KMain"$
+ 	CBlkDev *bd;
+@@ -230,7 +247,11 @@
+ 	"DiskChange(':');\n";
+ 	DiskChange(':');
+ 
++	// For USB Live boot, use the RAM-backed ISO as the initial/home drive.
++	if (blkdev.boot_drive_let == 'A')
++	{
++		Free(kernel_config->home_dir);
++		kernel_config->home_dir = SysStrNew("A:/Home");
++	}
++
+ 	#exe
+ 	{
