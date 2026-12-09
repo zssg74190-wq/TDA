@@ -64,7 +64,7 @@ start:
 .loaded:
     cmp dword [0x8000], 0x32535A4E      ; 'NZS2'
     jne .badimg
-    mov si, 0x7C00 + cfg                ; config pointer for stage2
+    mov si, cfg                ; config pointer for stage2
     mov dl, [boot_drive]
     jmp 0x0000:0x8000
 
