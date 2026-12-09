@@ -1,5 +1,9 @@
 name: Build NeuralZil ISO
 
+concurrency:
+  group: neuralzil-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -80,11 +84,11 @@ jobs:
           set -euo pipefail
           cd project/repo/NeuralZeal/boot
           set +e
-          timeout 35s qemu-system-x86_64 \\
-            -machine pc,accel=tcg -m 256 \\
-            -drive if=none,id=stick,format=raw,file=NeuralZil-USB-smoke.img \\
-            -device qemu-xhci,id=xhci -device usb-storage,drive=stick,bootindex=1 \\
-            -boot order=c -display none -serial file:qemu-usb.log \\
+          timeout 35s qemu-system-x86_64 \
+            -machine pc,accel=tcg -m 256 \
+            -drive if=none,id=stick,format=raw,file=NeuralZil-USB-smoke.img \
+            -device qemu-xhci,id=xhci -device usb-storage,drive=stick,bootindex=1 \
+            -boot order=c -display none -serial file:qemu-usb.log \
             -monitor none -no-reboot -no-shutdown
           status=$?
           set -e
