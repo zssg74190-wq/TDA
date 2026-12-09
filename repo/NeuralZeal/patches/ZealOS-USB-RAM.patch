@@ -2,7 +2,7 @@ diff --git a/src/Kernel/KStart16.ZC b/src/Kernel/KStart16.ZC
 index 0000000..0000000 100644
 --- a/src/Kernel/KStart16.ZC
 +++ b/src/Kernel/KStart16.ZC
-@@ -246,7 +246,7 @@
+@@ -246,6 +246,6 @@
  
  //Get E820 memory map.
 -		MOV 	CX,  MEM_E820_ENTRIES_NUM - 1 //Leave one to terminate
@@ -10,7 +10,7 @@ index 0000000..0000000 100644
  		XOR 	EBX, EBX
  		PUSH	DS
  		POP		ES
-@@ -266,6 +266,64 @@
+@@ -266,6 +266,67 @@
  		SUB 	SP,  2
  @@50: 	ADD		SP,  2 //if called failed we want to nullify the PUSHed CX value.
  
@@ -78,12 +78,11 @@ index 0000000..0000000 100644
  //Find max of E820 to set mapped space.
  		XOR 	EAX, EAX
  		XOR 	EDX, EDX
-@@ -0,0 +0,0 @@
 diff --git a/src/Kernel/BlkDev/DiskBlkDev.ZC b/src/Kernel/BlkDev/DiskBlkDev.ZC
 index 0000000..0000000 100644
 --- a/src/Kernel/BlkDev/DiskBlkDev.ZC
 +++ b/src/Kernel/BlkDev/DiskBlkDev.ZC
-@@ -55,16 +55,24 @@
+@@ -55,16 +55,25 @@
  			case BDT_RAM:
  				if (!bd->RAM_disk)
  				{
@@ -120,7 +119,7 @@ diff --git a/src/Kernel/KMain.ZC b/src/Kernel/KMain.ZC
 index 0000000..0000000 100644
 --- a/src/Kernel/KMain.ZC
 +++ b/src/Kernel/KMain.ZC
-@@ -145,6 +145,23 @@
+@@ -145,4 +145,24 @@
  
 +U0 NZUsbRamImageMount()
 +{
@@ -145,8 +144,8 @@ index 0000000..0000000 100644
  U0 KMain()
  {//Continued from $LK,"KStart64.ZC",A="FF:::/Kernel/KStart64.ZC,I32 &KMain"$
  	CBlkDev *bd;
-@@ -230,7 +247,11 @@
- 	"DiskChange(':');\n";
+@@ -230,5 +250,12 @@
+ 	"\nDiskChange(':');\n";
  	DiskChange(':');
  
 +	// For USB Live boot, use the RAM-backed ISO as the initial/home drive.
