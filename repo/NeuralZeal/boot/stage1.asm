@@ -21,6 +21,10 @@ start:
     call serial_init
     mov si, msg_hello
     call print
+    ; Snapshot DL before any BIOS disk services.
+    mov al, [boot_drive]
+    mov dx, 0x3F8
+    out dx, al
 
     ; reset the boot disk (USB stick via BIOS)
     mov ah, 0x00
@@ -64,6 +68,12 @@ start:
 .loaded:
     cmp dword [0x8000], 0x32535A4E      ; 'NZS2'
     jne .badimg
+    ; Mark and snapshot the exact DL handed to stage2.
+    mov dx, 0x3F8
+    mov al, '>'
+    out dx, al
+    mov al, [boot_drive]
+    out dx, al
     mov si, cfg                ; config pointer for stage2
     mov dl, [boot_drive]
     jmp 0x0000:0x8000
