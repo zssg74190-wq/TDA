@@ -137,6 +137,8 @@ jobs:
           test -d project/repo/NeuralZeal/src
           mkdir -p zeal/src/Home/NeuralZil
           cp -a project/repo/NeuralZeal/src/. zeal/src/Home/NeuralZil/
+          # Patch ZealOS so the BIOS RAM image survives memory init and becomes the boot volume.
+          patch --batch --forward -d zeal -p1 < project/repo/NeuralZeal/patches/ZealOS-USB-RAM.patch
           cat > zeal/src/Home/NeuralZil/Run.ZC <<'EOF'
           // NeuralZil launcher. Defines subsystem functions but does not auto-run the demo.
           Cd(__DIR__);;
