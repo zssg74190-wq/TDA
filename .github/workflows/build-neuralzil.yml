@@ -107,7 +107,6 @@ jobs:
 
   build:
     name: Build ZealOS + NeuralZil
-    needs: bootloader-smoke
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
