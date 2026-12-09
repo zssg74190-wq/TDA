@@ -144,7 +144,7 @@ index 0000000..0000000 100644
  U0 KMain()
  {//Continued from $LK,"KStart64.ZC",A="FF:::/Kernel/KStart64.ZC,I32 &KMain"$
  	CBlkDev *bd;
-@@ -179,4 +179,5 @@
+@@ -179,4 +179,6 @@
  	"BlkDevsInitAll;\n";
  	BlkDevsInitAll;
 +	NZUsbRamImageMount;
