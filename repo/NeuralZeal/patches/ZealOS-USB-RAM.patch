@@ -1,5 +1,4 @@
 diff --git a/src/Kernel/KStart16.ZC b/src/Kernel/KStart16.ZC
-index 0000000..0000000 100644
 --- a/src/Kernel/KStart16.ZC
 +++ b/src/Kernel/KStart16.ZC
 @@ -246,6 +246,6 @@
@@ -79,7 +78,6 @@ index 0000000..0000000 100644
  		XOR 	EAX, EAX
  		XOR 	EDX, EDX
 diff --git a/src/Kernel/BlkDev/DiskBlkDev.ZC b/src/Kernel/BlkDev/DiskBlkDev.ZC
-index 0000000..0000000 100644
 --- a/src/Kernel/BlkDev/DiskBlkDev.ZC
 +++ b/src/Kernel/BlkDev/DiskBlkDev.ZC
 @@ -55,16 +55,25 @@
@@ -116,7 +114,6 @@ index 0000000..0000000 100644
  
  			case BDT_ISO_FILE_READ:
 diff --git a/src/Kernel/KMain.ZC b/src/Kernel/KMain.ZC
-index 0000000..0000000 100644
 --- a/src/Kernel/KMain.ZC
 +++ b/src/Kernel/KMain.ZC
 @@ -145,4 +145,24 @@
