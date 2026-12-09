@@ -1,0 +1,129 @@
+name: Build NeuralZil ISO
+
+on:
+  push:
+    branches:
+      - neuralzil/build-iso
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ZealOS + NeuralZil
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout NeuralZil sources
+        uses: actions/checkout@v4
+        with:
+          path: project
+
+      - name: Checkout ZealOS base
+        uses: actions/checkout@v4
+        with:
+          repository: Zeal-Operating-System/ZealOS
+          ref: master
+          path: zeal
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential make gcc g++ nasm git curl \
+            qemu-system-x86 qemu-utils xorriso parted kmod \
+            ca-certificates coreutils util-linux
+
+      - name: Overlay NeuralZil into ZealOS source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d project/repo/NeuralZeal/src
+          mkdir -p zeal/src/Home/NeuralZil
+          cp -a project/repo/NeuralZeal/src/. zeal/src/Home/NeuralZil/
+          cat > zeal/src/Home/NeuralZil/Run.ZC <<'EOF'
+          // NeuralZil launcher. Load the subsystem without running the long demo.
+          Cd(__DIR__);;
+          Load("Compat.HH");
+          Load("Kernel/PFDR.HC");
+          Load("Kernel/PFDRTest.HC");
+          Load("Neural/Raster.HC");
+          Load("Neural/NeuralMat.HC");
+          Load("Neural/NMTrain.HC");
+          Load("Neural/Temporal.HC");
+          Load("Neural/Pipeline.HC");
+          Load("Neural/NeuralTest.HC");
+          Load("Persona/Persona.HC");
+          Load("Persona/Narrative.HC");
+          Load("Persona/PersonaTest.HC");
+          Load("Driver/XePCI.HC");
+          Load("Driver/XeMMIO.HC");
+          Load("Driver/XeDMA.HC");
+          Load("Driver/XeRing.HC");
+          Load("Driver/XeIRQ.HC");
+          Load("Driver/XeGuC.HC");
+          Load("Driver/XeDisplay.HC");
+          Load("Driver/Xe.HC");
+          Load("Driver/XeTest.HC");
+          Print("\\nNeuralZil modules loaded. Run NeuralInit(); to initialize, NeuralRunAll(); for self-tests/demo.\\n");
+          EOF
+          printf 'NeuralZil build source: %s\\n' "$(git -C project rev-parse HEAD)" > zeal/src/Home/NeuralZil/BUILD-INFO.TXT
+          printf 'ZealOS base source: %s\\n' "$(git -C zeal rev-parse HEAD)" >> zeal/src/Home/NeuralZil/BUILD-INFO.TXT
+
+      - name: Build native BIOS and hybrid BIOS/UEFI ISO images
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd zeal/build
+          chmod +x build-iso.sh
+          ./build-iso.sh --headless
+
+      - name: Prepare ISO artifacts and run QEMU smoke boot
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd zeal/build
+          BIOS="$(find . -maxdepth 1 -type f -name 'ZealOS-PublicDomain-BIOS-*.iso' -print -quit)"
+          HYBRID="$(find . -maxdepth 1 -type f -name 'ZealOS-BSD2-UEFI-*.iso' -print -quit)"
+          test -n "$BIOS"
+          test -n "$HYBRID"
+          cp "$BIOS" NeuralZil-Legacy-BIOS.iso
+          cp "$HYBRID" NeuralZil-Hybrid-BIOS-UEFI.iso
+          xorriso -indev NeuralZil-Legacy-BIOS.iso -report_system_area plain > legacy-iso-report.txt 2>&1
+          xorriso -indev NeuralZil-Hybrid-BIOS-UEFI.iso -report_system_area plain > hybrid-iso-report.txt 2>&1
+          set +e
+          timeout 75s qemu-system-x86_64 \
+            -machine q35 -m 1024 -smp 2 \
+            -cdrom NeuralZil-Legacy-BIOS.iso -boot d \
+            -display none -serial file:qemu-serial.log \
+            -monitor none -no-reboot -no-shutdown \
+            -d guest_errors,cpu_reset -D qemu-debug.log
+          QEMU_STATUS=$?
+          set -e
+          if [ "$QEMU_STATUS" -ne 0 ] && [ "$QEMU_STATUS" -ne 124 ]; then
+            echo "QEMU exited unexpectedly: $QEMU_STATUS"
+            cat qemu-debug.log || true
+            exit "$QEMU_STATUS"
+          fi
+          if grep -Eqi 'triple fault|guest panicked|fatal' qemu-debug.log; then
+            echo "QEMU reported a guest fatal error"
+            cat qemu-debug.log
+            exit 1
+          fi
+          sha256sum NeuralZil-Legacy-BIOS.iso NeuralZil-Hybrid-BIOS-UEFI.iso > SHA256SUMS.txt
+          ls -lh NeuralZil-*.iso SHA256SUMS.txt
+
+      - name: Upload NeuralZil ISO images
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeuralZil-ISO
+          path: |
+            zeal/build/NeuralZil-Legacy-BIOS.iso
+            zeal/build/NeuralZil-Hybrid-BIOS-UEFI.iso
+            zeal/build/SHA256SUMS.txt
+            zeal/build/*-iso-report.txt
+            zeal/build/qemu-serial.log
+            zeal/build/qemu-debug.log
+          if-no-files-found: error
+          retention-days: 30
