@@ -535,7 +535,7 @@ int13_handler:
     pop es
     pop ds
     popa
-    movzx ax, word [g_cyls]
+    mov ax, [g_cyls]
     dec ax
     mov ch, al
     mov cl, byte [g_spt]
@@ -560,7 +560,8 @@ int13_handler:
     pusha
     push ds
     push es
-    movzx eax, es
+    xor eax, eax
+    mov ax, es
     shl eax, 4
     movzx edx, bx
     add eax, edx
@@ -620,7 +621,8 @@ int13_handler:
     pusha
     push ds
     push es
-    movzx eax, ds
+    xor eax, eax
+    mov ax, ds
     shl eax, 4
     movzx edx, si
     add eax, edx                    ; DAP linear (assumed < 1MB)
