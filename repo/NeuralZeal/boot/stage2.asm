@@ -24,7 +24,7 @@ org 0x8000
 %define CFG        0x600      ; config copy: 8 dwords
 %define GDT        0x500      ; GDT for INT 15h 87h moves
 %define CHUNK_SEG  0x2000     ; 32KB chunk buffer at 0x20000
-%define DESC_SEG   0x9000     ; RAM-disk descriptor at 0x90000
+%define DESC_SEG   0x0070     ; RAM-disk descriptor at physical 0x700 (below kernel load area)
 
 db 'NZS2'                       ; signature checked by stage1
 jmp entry
@@ -135,9 +135,12 @@ a20:
     ret
 
 ; ---------------------------------------------------------------------------
-; check_ram: E820 must show usable RAM covering ram_target .. +payload bytes
+; check_ram: choose the highest usable E820 range for the RAM ISO.
+; KStart16 trims that range at CFG.ram_target so the kernel allocator cannot
+; overwrite the image after BIOS services disappear.
 check_ram:
     pusha
+    mov dword [best_target], 0
     xor ebx, ebx
     mov di, 0x1000
 .loop:
@@ -145,42 +148,37 @@ check_ram:
     mov edx, 0x534D4150
     mov ecx, 24
     int 0x15
-    jc .fallback
+    jc .done
     cmp eax, 0x534D4150
-    jne .fallback
-    cmp dword [di + 16], 1      ; usable?
+    jne .done
+    cmp dword [di + 16], 1      ; usable memory only
     jne .next
-    cmp dword [di + 4], 0       ; base < 4G
+    cmp dword [di + 4], 0       ; base must be below 4G
     jne .next
-    cmp dword [di + 12], 0      ; len < 4G (simplification)
+    cmp dword [di + 12], 0      ; region length must fit below 4G
     jne .next
-    mov eax, [di]               ; base
-    mov edx, [di + 8]           ; len
-    add edx, eax                ; end
-    mov ecx, [CFG + 20]         ; ram_target
-    cmp eax, ecx
-    ja .next
-    mov eax, [CFG + 8]          ; payload sectors
-    shl eax, 9                  ; bytes
-    add eax, ecx                ; required end
+    mov eax, [di]               ; region base
+    mov edx, [di + 8]           ; region length
+    add edx, eax                ; region end
+    jc .next
+    mov ecx, [CFG + 8]          ; payload sectors
+    shl ecx, 9                  ; payload bytes
+    sub edx, ecx                ; candidate payload start at region end
+    jc .next
+    and edx, 0xFFFFF000         ; 4K alignment
     cmp edx, eax
-    jb .next
-    popa
-    ret
+    jb .next                    ; this E820 range is too small
+    cmp edx, [best_target]
+    jbe .next
+    mov [best_target], edx
 .next:
     test ebx, ebx
     jnz .loop
-.fallback:
-    ; E820 unavailable: INT 15h 88h (KB above 1MB)
-    clc
-    mov ah, 0x88
-    int 0x15
-    jc err_ram
-    mov edx, [CFG + 8]
-    shr edx, 1                  ; sectors -> KB
-    add edx, 15360              ; + (16MB - 1MB) in KB
-    cmp ax, dx
-    jb err_ram
+.done:
+    mov eax, [best_target]
+    test eax, eax
+    jz err_ram
+    mov [CFG + 20], eax
     popa
     ret
 
@@ -286,7 +284,7 @@ gdt_move:
     ret
 
 ; ---------------------------------------------------------------------------
-; write_desc: RAM-disk descriptor for RamDisk.HC at physical 0x90000
+; write_desc: NZRD RAM-image descriptor at physical 0x700, retained below ZealOS boot image
 write_desc:
     push es
     mov ax, DESC_SEG
@@ -690,6 +688,7 @@ cat_lba:    dd 0
 cur_lba:    dd 0
 cur_dst:    dd 0
 mv_words:   dw 0
+best_target: dd 0
 old_int13:  dd 0
 req_count:  dw 0
 req_cx:     dw 0
