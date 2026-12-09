@@ -304,8 +304,10 @@ write_desc:
 ; parse_eltorito: PVD(LBA16) -> boot catalog -> media type + boot image LBA
 parse_eltorito:
     pusha
+    ; El Torito descriptors use 2048-byte logical blocks.
+    ; Read the Boot Record Volume Descriptor at ISO LBA 17 (17 * 4 BIOS sectors).
     mov eax, [CFG + 4]
-    add eax, 16
+    add eax, 68
     mov [dap + 8], eax
     mov dword [dap + 12], 0
     mov word [dap + 2], 1
@@ -323,7 +325,8 @@ parse_eltorito:
     jne .none_ds
     cmp byte [5], 0x31              ; '1'
     jne .none_ds
-    mov eax, [71]                   ; boot catalog LBA
+    mov eax, [71]                   ; boot catalog LBA in 2048-byte ISO blocks
+    shl eax, 2                      ; convert to 512-byte BIOS sectors
     pop ds
     add eax, [CFG + 4]
     mov [dap + 8], eax
@@ -339,7 +342,8 @@ parse_eltorito:
     jne .none_ds
     movzx eax, byte [33]            ; media type
     mov [media_tmp], eax
-    mov eax, [40]                   ; boot image LBA
+    mov eax, [40]                   ; boot image LBA in 2048-byte ISO blocks
+    shl eax, 2                      ; store as 512-byte sectors for INT 13h mapping
     pop ds
     mov [CFG + 24], eax
     mov eax, [media_tmp]
@@ -635,11 +639,24 @@ int13_handler:
     mov ds, ax
     mov eax, [req_lba]
     movzx ecx, word [req_count]
+    ; El Torito no-emulation drives (DL=E0) expose 2048-byte ISO blocks.
+    ; Translate their LBA/count to the 512-byte units used by the RAM image.
+    cmp dl, 0xE0
+    jne .ext_units_ready
+    shl eax, 2
+    shl ecx, 2
+.ext_units_ready:
     call serve_calc
     jc .ext_err
     mov eax, [dst_lin]
     movzx ecx, word [req_count]
-    shl ecx, 8
+    cmp dl, 0xE0
+    jne .ext_words_512
+    shl ecx, 10                   ; 2048-byte blocks -> 1024 words each
+    jmp .ext_words_ready
+.ext_words_512:
+    shl ecx, 8                    ; 512-byte sectors -> 256 words each
+.ext_words_ready:
     call gdt_move
     jc .ext_err
     mov byte [res_ah], 0
@@ -692,10 +709,5 @@ msg_ecfg:    db 'E:cfg', 0
 msg_eram:    db 'E:ram', 0
 msg_eread:   db 'E:read', 0
 msg_emove:   db 'E:move', 0
-
-times 63 * 512 - ($ - $$) db 0
- db 0
- 0
-E:move', 0
 
 times 63 * 512 - ($ - $$) db 0
