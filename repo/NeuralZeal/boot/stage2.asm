@@ -26,6 +26,9 @@ org 0x8000
 %define CHUNK_SEG  0x2000     ; 32KB chunk buffer at 0x20000
 %define DESC_SEG   0x9000     ; RAM-disk descriptor at 0x90000
 
+db 'NZS2'                       ; signature checked by stage1
+jmp entry
+
 entry:
     cld
     xor ax, ax
