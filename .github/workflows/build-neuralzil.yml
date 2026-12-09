@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - neuralzil/build-iso
+      - neuralzil/usb-fullsize-test
   workflow_dispatch:
 
 permissions:
@@ -43,7 +44,9 @@ jobs:
           python3 - <<'PY'
           import struct
           block = 2048
-          image = bytearray(32 * block)
+          # Use a realistic multi-megabyte medium; a 1 MiB USB disk can
+          # trigger firmware geometry/init edge cases unlike a real ZealOS ISO.
+          image = bytearray(4096 * block)
 
           # Primary Volume Descriptor at ISO block 16.
           pvd = memoryview(image)[16 * block:17 * block]
@@ -106,6 +109,7 @@ jobs:
           retention-days: 30
 
   build:
+    if: github.ref == 'refs/heads/neuralzil/build-iso'
     name: Build ZealOS + NeuralZil
     runs-on: ubuntu-22.04
     timeout-minutes: 60
