@@ -10,8 +10,99 @@ permissions:
   contents: read
 
 jobs:
+  bootloader-smoke:
+    name: Build and QEMU-test the BIOS USB loader
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout NeuralZil sources
+        uses: actions/checkout@v4
+        with:
+          path: project
+
+      - name: Install boot test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm qemu-system-x86 python3
+
+      - name: Assemble BIOS stages and test payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd project/repo/NeuralZeal/boot
+          nasm -f bin stage1.asm -o stage1.bin
+          nasm -f bin stage2.asm -o stage2.bin
+          nasm -f bin testboot.asm -o testboot.bin
+          test "$(wc -c < stage1.bin)" -eq 512
+          test "$(wc -c < stage2.bin)" -eq 32256
+          test "$(wc -c < testboot.bin)" -eq 512
+          python3 - <<'PY'
+          import struct
+          block = 2048
+          image = bytearray(32 * block)
+
+          # Primary Volume Descriptor at ISO block 16.
+          pvd = memoryview(image)[16 * block:17 * block]
+          pvd[0] = 1
+          pvd[1:6] = b"CD001"
+          pvd[6] = 1
+
+          # El Torito Boot Record Volume Descriptor at ISO block 17.
+          br = memoryview(image)[17 * block:18 * block]
+          br[0] = 0
+          br[1:6] = b"CD001"
+          br[6] = 1
+          br[7:30] = b"EL TORITO SPECIFICATION"
+          br[71:75] = struct.pack("<I", 18)  # Boot catalog ISO block.
+
+          # Validation entry + default no-emulation boot entry.
+          cat = memoryview(image)[18 * block:19 * block]
+          cat[0] = 1
+          cat[1] = 0
+          cat[30:32] = struct.pack("<H", 0x55AA)
+          cat[32] = 0x88
+          cat[33] = 0
+          cat[34:36] = struct.pack("<H", 0x0000)
+          cat[38:40] = struct.pack("<H", 4)
+          cat[40:44] = struct.pack("<I", 19)  # Boot image ISO block.
+
+          boot = memoryview(image)[19 * block:20 * block]
+          testboot = open("testboot.bin", "rb").read()
+          boot[:len(testboot)] = testboot
+          open("test-payload.iso", "wb").write(image)
+          PY
+          chmod +x make_usb.sh
+          ./make_usb.sh test-payload.iso NeuralZil-USB-smoke.img
+
+      - name: Boot USB image in QEMU SeaBIOS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd project/repo/NeuralZeal/boot
+          set +e
+          timeout 35s qemu-system-x86_64 \\
+            -machine pc,accel=tcg -m 256 \\
+            -drive if=none,id=stick,format=raw,file=NeuralZil-USB-smoke.img \\
+            -device qemu-xhci,id=xhci -device usb-storage,drive=stick,bootindex=1 \\
+            -boot order=c -display none -serial file:qemu-usb.log \\
+            -monitor none -no-reboot -no-shutdown
+          status=$?
+          set -e
+          test "$status" -eq 124 -o "$status" -eq 0
+          grep -q "NZUSB-TEST-PASS" qemu-usb.log
+          cat qemu-usb.log
+
+      - name: Upload USB loader smoke log
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeuralZil-USB-loader-smoke
+          path: project/repo/NeuralZeal/boot/qemu-usb.log
+          if-no-files-found: error
+          retention-days: 30
+
   build:
     name: Build ZealOS + NeuralZil
+    needs: bootloader-smoke
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -56,16 +147,24 @@ jobs:
         run: |
           set -euo pipefail
           cd zeal/build
-          # Hosted runners expose the KVM module but do not grant /dev/kvm access.
-          # Hide lsmod's KVM report so ZealOS' existing build script uses QEMU TCG.
-          mkdir -p "$RUNNER_TEMP/no-kvm"
-          cat > "$RUNNER_TEMP/no-kvm/lsmod" <<'EOF'
+          # Hosted runners cannot access /dev/kvm; use multithreaded TCG.
+          WRAP="$RUNNER_TEMP/qemu-wrapper"
+          NO_KVM="$RUNNER_TEMP/no-kvm"
+          mkdir -p "$WRAP" "$NO_KVM"
+          REAL_QEMU="$(command -v qemu-system-x86_64)"
+          ln -sf "$(command -v qemu-img)" "$WRAP/qemu-img"
+          ln -sf "$(command -v qemu-nbd)" "$WRAP/qemu-nbd"
+          cat > "$WRAP/qemu-system-x86_64" <<EOF
+          #!/bin/sh
+          exec "$REAL_QEMU" -accel tcg,thread=multi "\$@"
+          EOF
+          cat > "$NO_KVM/lsmod" <<'EOF'
           #!/bin/sh
           exit 0
           EOF
-          chmod +x "$RUNNER_TEMP/no-kvm/lsmod"
-          export PATH="$RUNNER_TEMP/no-kvm:$PATH"
-          # Ensure NBD partition nodes (/dev/nbd0p1) are created for the build disk.
+          chmod +x "$WRAP/qemu-system-x86_64" "$NO_KVM/lsmod"
+          export PATH="$NO_KVM:$WRAP:$PATH"
+          # Make the NBD partition nodes visible to partprobe/mount.
           sudo modprobe -r nbd || true
           sudo modprobe nbd max_part=8
           chmod +x build-iso.sh
