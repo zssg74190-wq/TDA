@@ -135,7 +135,7 @@ index 0000000..0000000 100644
 +
 +	bd = BlkDevNextFreeSlot('A', BDT_RAM);
 +	bd->RAM_disk = (U8 *)desc[2];
-+	bd->max_blk = ((bytes + BLK_SIZE - 1) >> BLK_SIZE_BITS) - 1;
++	bd->max_blk = ((bytes + DVD_BLK_SIZE - 1) / DVD_BLK_SIZE) - 1;
 +	bd->blk_size = DVD_BLK_SIZE;
 +	if (BlkDevAdd(bd, I64_MIN, TRUE, TRUE))
 +		blkdev.boot_drive_let = 'A';
@@ -144,7 +144,14 @@ index 0000000..0000000 100644
  U0 KMain()
  {//Continued from $LK,"KStart64.ZC",A="FF:::/Kernel/KStart64.ZC,I32 &KMain"$
  	CBlkDev *bd;
-@@ -230,5 +250,12 @@
+@@ -179,4 +179,5 @@
+ 	"BlkDevsInitAll;\n";
+ 	BlkDevsInitAll;
++	NZUsbRamImageMount;
+ 	"\nDiskChange(':');\n";
+ 	DiskChange(':');
++
+@@ -230,5 +251,12 @@
  	"\nDiskChange(':');\n";
  	DiskChange(':');
  
