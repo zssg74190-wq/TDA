@@ -38,6 +38,12 @@ entry:
     mov sp, 0x7000
     mov [boot_drive], dl
     call serial_init
+    ; Raw snapshots of the boot drive before and after the E820 memory scan.
+    mov si, msg_dbg_entry_drive
+    call print
+    mov al, [boot_drive]
+    mov dx, 0x3F8
+    out dx, al
     ; Stage1 is loaded at 0000:7C00; config is expected at physical 0x7D80.
     ; Print the source magic bytes before copying to reveal address/layout faults.
     push si
@@ -298,6 +304,11 @@ load_payload:
     xor ax, ax
     mov ds, ax
     mov es, ax
+    mov si, msg_dbg_post_e820_drive
+    call print
+    mov al, [boot_drive]
+    mov dx, 0x3F8
+    out dx, al
 
     ; Diagnostic: show BIOS drive, payload LBA/count, and EDD-reported size.
     mov si, msg_dbg_drive
@@ -920,5 +931,7 @@ msg_dbg_edd:      db ' EDD=', 0
 msg_dbg_edd_err:  db ' EDDERR=', 0
 msg_dbg_probe_ok: db ' P1OK', 0
 msg_dbg_probe_err: db ' P1E=', 0
+msg_dbg_entry_drive: db ' S2DL=', 0
+msg_dbg_post_e820_drive: db ' RAMDL=', 0
 
 times 63 * 512 - ($ - $$) db 0
