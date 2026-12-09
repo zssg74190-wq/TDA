@@ -56,6 +56,18 @@ jobs:
         run: |
           set -euo pipefail
           cd zeal/build
+          # Hosted runners expose the KVM module but do not grant /dev/kvm access.
+          # Hide lsmod's KVM report so ZealOS' existing build script uses QEMU TCG.
+          mkdir -p "$RUNNER_TEMP/no-kvm"
+          cat > "$RUNNER_TEMP/no-kvm/lsmod" <<'EOF'
+          #!/bin/sh
+          exit 0
+          EOF
+          chmod +x "$RUNNER_TEMP/no-kvm/lsmod"
+          export PATH="$RUNNER_TEMP/no-kvm:$PATH"
+          # Ensure NBD partition nodes (/dev/nbd0p1) are created for the build disk.
+          sudo modprobe -r nbd || true
+          sudo modprobe nbd max_part=8
           chmod +x build-iso.sh
           ./build-iso.sh --headless
 
