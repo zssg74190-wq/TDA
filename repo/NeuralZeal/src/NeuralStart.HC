@@ -84,4 +84,5 @@ public U0 NeuralRunAll()
   Print("=== done ===\n");
 }
 
-NeuralRunAll();
+// Loading this file defines the NeuralZil entry points without auto-running tests.
+// Start the subsystem with NeuralInit(); run diagnostics/demo with NeuralRunAll();
