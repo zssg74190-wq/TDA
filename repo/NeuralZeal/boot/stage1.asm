@@ -18,6 +18,7 @@ start:
     mov sp, 0x7C00
     sti
     mov [boot_drive], dl
+    call serial_init
     mov si, msg_hello
     call print
 
