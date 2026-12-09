@@ -163,11 +163,13 @@ print_hex_nibble:
 .digit:
     add al, '0'
 .emit:
+    ; Emit the diagnostic byte to UART before BIOS video services. Some
+    ; INT 10h implementations modify AL, which would corrupt serial logs.
+    mov dx, 0x3F8
+    out dx, al
     mov ah, 0x0E
     mov bx, 0x0007
     int 0x10
-    mov dx, 0x3F8
-    out dx, al
     ret
 
 ; print: ASCIIZ DS:SI -> INT 10h + COM1 mirror
