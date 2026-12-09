@@ -83,6 +83,8 @@ err_ram:
 err_read:
     mov si, msg_eread
     call print
+    mov al, [bios_status]
+    call print_hex8
     jmp halt
 err_move:
     mov si, msg_emove
@@ -116,6 +118,35 @@ serial_init:
     out dx, al
     mov dx, 0x3FC
     mov al, 0x0B
+    out dx, al
+    ret
+
+; Print AL as two hexadecimal digits to VGA and COM1.
+print_hex8:
+    push ax
+    push bx
+    mov bl, al
+    shr al, 4
+    call print_hex_nibble
+    mov al, bl
+    and al, 0x0F
+    call print_hex_nibble
+    pop bx
+    pop ax
+    ret
+print_hex_nibble:
+    and al, 0x0F
+    cmp al, 9
+    jbe .digit
+    add al, 'A' - 10
+    jmp .emit
+.digit:
+    add al, '0'
+.emit:
+    mov ah, 0x0E
+    mov bx, 0x0007
+    int 0x10
+    mov dx, 0x3F8
     out dx, al
     ret
 
@@ -256,6 +287,7 @@ load_payload:
     mov ah, 0x42
     int 0x13
     jnc .ok
+    mov [bios_status], ah
     dec di
     jz err_read
     mov ah, 0x00
@@ -730,6 +762,7 @@ media_tmp:  dd 0
 cat_lba:    dd 0
 cur_lba:    dd 0
 cur_dst:    dd 0
+bios_status: db 0
 mv_words:   dw 0
 best_target: dd 0
 old_int13:  dd 0
