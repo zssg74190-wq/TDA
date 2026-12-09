@@ -43,30 +43,10 @@ jobs:
           mkdir -p zeal/src/Home/NeuralZil
           cp -a project/repo/NeuralZeal/src/. zeal/src/Home/NeuralZil/
           cat > zeal/src/Home/NeuralZil/Run.ZC <<'EOF'
-          // NeuralZil launcher. Load the subsystem without running the long demo.
+          // NeuralZil launcher. Defines subsystem functions but does not auto-run the demo.
           Cd(__DIR__);;
-          Load("Compat.HH");
-          Load("Kernel/PFDR.HC");
-          Load("Kernel/PFDRTest.HC");
-          Load("Neural/Raster.HC");
-          Load("Neural/NeuralMat.HC");
-          Load("Neural/NMTrain.HC");
-          Load("Neural/Temporal.HC");
-          Load("Neural/Pipeline.HC");
-          Load("Neural/NeuralTest.HC");
-          Load("Persona/Persona.HC");
-          Load("Persona/Narrative.HC");
-          Load("Persona/PersonaTest.HC");
-          Load("Driver/XePCI.HC");
-          Load("Driver/XeMMIO.HC");
-          Load("Driver/XeDMA.HC");
-          Load("Driver/XeRing.HC");
-          Load("Driver/XeIRQ.HC");
-          Load("Driver/XeGuC.HC");
-          Load("Driver/XeDisplay.HC");
-          Load("Driver/Xe.HC");
-          Load("Driver/XeTest.HC");
-          Print("\\nNeuralZil modules loaded. Run NeuralInit(); to initialize, NeuralRunAll(); for self-tests/demo.\\n");
+          Load("NeuralStart.HC");
+          Print("\\nNeuralZil loaded. Run NeuralInit(); to initialize, NeuralRunAll(); for tests/demo.\\n");
           EOF
           printf 'NeuralZil build source: %s\\n' "$(git -C project rev-parse HEAD)" > zeal/src/Home/NeuralZil/BUILD-INFO.TXT
           printf 'ZealOS base source: %s\\n' "$(git -C zeal rev-parse HEAD)" >> zeal/src/Home/NeuralZil/BUILD-INFO.TXT
