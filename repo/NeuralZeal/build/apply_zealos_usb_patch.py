@@ -35,7 +35,8 @@ e820_anchor = (
     "\t\tADD\t\tSP,  2 //if called failed we want to nullify the PUSHed CX value.\n\n"
     "//Find max of E820 to set mapped space."
 )
-e820_insert = r"""
+e820_insert = r"""@@50: \tADD\t\tSP,  2 //if called failed to nullify the PUSHed CX value.
+
 //If NZUSB supplied an ISO image in high RAM, reserve it in the E820 map.
 //The image is placed at the top of a usable E820 range, so truncating that
 //range and appending one reserved entry leaves all other RAM available.
