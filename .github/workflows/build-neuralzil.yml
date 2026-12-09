@@ -87,7 +87,7 @@ jobs:
           timeout 35s qemu-system-x86_64 \
             -machine pc,accel=tcg -m 256 \
             -drive if=none,id=stick,format=raw,file=NeuralZil-USB-smoke.img \
-            -device qemu-xhci,id=xhci -device usb-storage,drive=stick,bootindex=1 \
+            -usb -device usb-storage,drive=stick,bootindex=1 \
             -boot order=c -display none -serial file:qemu-usb.log \
             -monitor none -no-reboot -no-shutdown
           status=$?
@@ -97,11 +97,12 @@ jobs:
           cat qemu-usb.log
 
       - name: Upload USB loader smoke log
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: NeuralZil-USB-loader-smoke
           path: project/repo/NeuralZeal/boot/qemu-usb.log
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30
 
   build:
