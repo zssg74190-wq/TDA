@@ -32,7 +32,7 @@ replace_once(
     "E820 entry capacity",
 )
 e820_anchor = (
-    "@@50: \tADD\t\tSP,  2 //if called failed to nullify the PUSHed CX value.\n\n"
+    "@@50: \tADD\t\tSP,  2 //if called failed we want to nullify the PUSHed CX value.\n\n"
     "//Find max of E820 to set mapped space."
 )
 e820_insert = r"""@@50: \tADD\t\tSP,  2 //if called failed to nullify the PUSHed CX value.
