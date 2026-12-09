@@ -14,6 +14,7 @@ start:
     mov sp, 0x7C00
     sti
     mov [drv], dl
+    call serial_init
 
     mov si, m_hello
     call print
@@ -47,6 +48,30 @@ halt:
     cli
     hlt
     jmp halt
+
+serial_init:
+    mov dx, 0x3F9
+    xor al, al
+    out dx, al
+    mov dx, 0x3FB
+    mov al, 0x80
+    out dx, al
+    mov dx, 0x3F8
+    mov al, 1
+    out dx, al
+    mov dx, 0x3F9
+    xor al, al
+    out dx, al
+    mov dx, 0x3FB
+    mov al, 3
+    out dx, al
+    mov dx, 0x3FA
+    mov al, 0xC7
+    out dx, al
+    mov dx, 0x3FC
+    mov al, 0x0B
+    out dx, al
+    ret
 
 print:
     pusha
