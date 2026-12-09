@@ -591,9 +591,9 @@ install_hook:
 ; ---------------------------------------------------------------------------
 ; chainload: copy native boot sector (512B) from RAM image to 0x7C00, jump.
 chainload:
-    mov eax, [CFG + 24]             ; boot image LBA (0 if no-emulation)
-    cmp dword [CFG + 28], 0
-    jne .got
+    mov eax, [CFG + 24]             ; boot image LBA (zero only if no entry)
+    test eax, eax
+    jnz .got
     xor eax, eax
 .got:
     shl eax, 9
@@ -605,11 +605,13 @@ chainload:
     jc err_move
     mov si, msg_handoff
     call print
+    ; El Torito media type 0 is valid No-Emulation and uses virtual CD DL=E0.
+    ; Media type 4 is hard-disk emulation; floppy-emulation types use DL=00.
     mov dl, 0xE0
-    cmp dword [CFG + 28], 0
-    je .go
     cmp dword [CFG + 28], 4
     je .hdd
+    cmp dword [CFG + 28], 0
+    je .go
     mov dl, 0x00
     jmp .go
 .hdd:
