@@ -14,97 +14,6 @@ permissions:
   contents: read
 
 jobs:
-  bootloader-smoke:
-    name: Build and QEMU-test the BIOS USB loader
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
-    steps:
-      - name: Checkout NeuralZil sources
-        uses: actions/checkout@v4
-        with:
-          path: project
-
-      - name: Install boot test tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y nasm qemu-system-x86 python3
-
-      - name: Assemble BIOS stages and test payload
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd project/repo/NeuralZeal/boot
-          nasm -f bin stage1.asm -o stage1.bin
-          nasm -f bin stage2.asm -o stage2.bin
-          nasm -f bin testboot.asm -o testboot.bin
-          test "$(wc -c < stage1.bin)" -eq 512
-          test "$(wc -c < stage2.bin)" -eq 32256
-          test "$(wc -c < testboot.bin)" -eq 512
-          python3 - <<'PY'
-          import struct
-          block = 2048
-          image = bytearray(32 * block)
-
-          # Primary Volume Descriptor at ISO block 16.
-          pvd = memoryview(image)[16 * block:17 * block]
-          pvd[0] = 1
-          pvd[1:6] = b"CD001"
-          pvd[6] = 1
-
-          # El Torito Boot Record Volume Descriptor at ISO block 17.
-          br = memoryview(image)[17 * block:18 * block]
-          br[0] = 0
-          br[1:6] = b"CD001"
-          br[6] = 1
-          br[7:30] = b"EL TORITO SPECIFICATION"
-          br[71:75] = struct.pack("<I", 18)  # Boot catalog ISO block.
-
-          # Validation entry + default no-emulation boot entry.
-          cat = memoryview(image)[18 * block:19 * block]
-          cat[0] = 1
-          cat[1] = 0
-          cat[30:32] = struct.pack("<H", 0x55AA)
-          cat[32] = 0x88
-          cat[33] = 0
-          cat[34:36] = struct.pack("<H", 0x0000)
-          cat[38:40] = struct.pack("<H", 4)
-          cat[40:44] = struct.pack("<I", 19)  # Boot image ISO block.
-
-          boot = memoryview(image)[19 * block:20 * block]
-          testboot = open("testboot.bin", "rb").read()
-          boot[:len(testboot)] = testboot
-          open("test-payload.iso", "wb").write(image)
-          PY
-          chmod +x make_usb.sh
-          ./make_usb.sh test-payload.iso NeuralZil-USB-smoke.img
-
-      - name: Boot USB image in QEMU SeaBIOS
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd project/repo/NeuralZeal/boot
-          set +e
-          timeout 35s qemu-system-x86_64 \
-            -machine pc,accel=tcg -m 256 \
-            -drive if=none,id=stick,format=raw,file=NeuralZil-USB-smoke.img \
-            -usb -device usb-storage,drive=stick,bootindex=1 \
-            -boot order=c -display none -serial file:qemu-usb.log \
-            -monitor none -no-reboot -no-shutdown
-          status=$?
-          set -e
-          test "$status" -eq 124 -o "$status" -eq 0
-          grep -q "NZUSB-TEST-PASS" qemu-usb.log
-          cat qemu-usb.log
-
-      - name: Upload USB loader smoke log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: NeuralZil-USB-loader-smoke
-          path: project/repo/NeuralZeal/boot/qemu-usb.log
-          if-no-files-found: warn
-          retention-days: 30
-
   build:
     name: Build ZealOS + NeuralZil
     runs-on: ubuntu-22.04
@@ -165,8 +74,6 @@ jobs:
           '''
           p.write_text(s)
           PY
-          # Apply exact-source, assertion-checked ZealOS USB RAM-image integration.
-          python3 project/repo/NeuralZeal/build/apply_zealos_usb_patch.py zeal
           cat > zeal/src/Home/NeuralZil/Run.ZC <<'EOF'
           // NeuralZil launcher. Defines subsystem functions but does not auto-run the demo.
           Cd(__DIR__);;
@@ -265,58 +172,36 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Prepare ISO artifacts and run QEMU smoke boot
+      - name: Prepare the single hybrid NeutralZil ISO and test BIOS + UEFI
         shell: bash
         run: |
           set -euo pipefail
           cd zeal/build
-          BIOS="$(find . -maxdepth 1 -type f -name 'ZealOS-PublicDomain-BIOS-*.iso' -print -quit)"
           HYBRID="$(find . -maxdepth 1 -type f -name 'ZealOS-BSD2-UEFI-*.iso' -print -quit)"
-          test -n "$BIOS"
           test -n "$HYBRID"
-          cp "$BIOS" NeuralZil-Legacy-BIOS.iso
-          cp "$HYBRID" NeuralZil-Hybrid-BIOS-UEFI.iso
-          xorriso -indev NeuralZil-Legacy-BIOS.iso -report_system_area plain > legacy-iso-report.txt 2>&1
-          xorriso -indev NeuralZil-Hybrid-BIOS-UEFI.iso -report_system_area plain > hybrid-iso-report.txt 2>&1
+          cp "$HYBRID" NeutralZil.iso
+          xorriso -indev NeutralZil.iso -report_system_area plain > neutralzil-iso-report.txt 2>&1
+          # The same final ISO must boot in legacy BIOS mode.
           set +e
           timeout 75s qemu-system-x86_64 \
             -machine q35 -m 1024 -smp 2 \
-            -cdrom NeuralZil-Legacy-BIOS.iso -boot d \
-            -display none -serial file:qemu-serial.log \
+            -cdrom NeutralZil.iso -boot d \
+            -display none -serial file:qemu-bios-serial.log \
             -monitor none -no-reboot -no-shutdown \
-            -d guest_errors,cpu_reset -D qemu-debug.log
-          QEMU_STATUS=$?
+            -d guest_errors,cpu_reset -D qemu-bios-debug.log
+          BIOS_STATUS=$?
           set -e
-          if [ "$QEMU_STATUS" -ne 0 ] && [ "$QEMU_STATUS" -ne 124 ]; then
-            echo "QEMU exited unexpectedly: $QEMU_STATUS"
-            cat qemu-debug.log || true
-            exit "$QEMU_STATUS"
+          if [ "$BIOS_STATUS" -ne 0 ] && [ "$BIOS_STATUS" -ne 124 ]; then
+            echo "BIOS QEMU exited unexpectedly: $BIOS_STATUS"
+            cat qemu-bios-debug.log || true
+            exit "$BIOS_STATUS"
           fi
-          if grep -Eqi 'triple fault|guest panicked|fatal' qemu-debug.log; then
-            echo "QEMU reported a guest fatal error"
-            cat qemu-debug.log
+          if grep -Eqi 'triple fault|guest panicked|fatal' qemu-bios-debug.log; then
+            echo "BIOS QEMU reported a guest fatal error"
+            cat qemu-bios-debug.log
             exit 1
           fi
-          # The hybrid ISO must boot through both firmware paths.
-          set +e
-          timeout 75s qemu-system-x86_64 \
-            -machine q35 -m 1024 -smp 2 \
-            -cdrom NeuralZil-Hybrid-BIOS-UEFI.iso -boot d \
-            -display none -serial file:qemu-hybrid-bios-serial.log \
-            -monitor none -no-reboot -no-shutdown \
-            -d guest_errors,cpu_reset -D qemu-hybrid-bios-debug.log
-          HYBRID_BIOS_STATUS=$?
-          set -e
-          if [ "$HYBRID_BIOS_STATUS" -ne 0 ] && [ "$HYBRID_BIOS_STATUS" -ne 124 ]; then
-            echo "Hybrid BIOS QEMU exited unexpectedly: $HYBRID_BIOS_STATUS"
-            cat qemu-hybrid-bios-debug.log || true
-            exit "$HYBRID_BIOS_STATUS"
-          fi
-          if grep -Eqi 'triple fault|guest panicked|fatal' qemu-hybrid-bios-debug.log; then
-            echo "Hybrid BIOS QEMU reported a guest fatal error"
-            cat qemu-hybrid-bios-debug.log
-            exit 1
-          fi
+          # Boot that exact same ISO through OVMF/UEFI.
           OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f \( -name 'OVMF_CODE_4M.fd' -o -name 'OVMF_CODE.fd' \) -print -quit)"
           OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f \( -name 'OVMF_VARS_4M.fd' -o -name 'OVMF_VARS.fd' \) -print -quit)"
           test -n "$OVMF_CODE" && test -n "$OVMF_VARS"
@@ -326,7 +211,7 @@ jobs:
             -machine q35 -m 1024 -smp 2 \
             -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
             -drive if=pflash,format=raw,file="$RUNNER_TEMP/OVMF_VARS.fd" \
-            -cdrom NeuralZil-Hybrid-BIOS-UEFI.iso -boot d \
+            -cdrom NeutralZil.iso -boot d \
             -display none -serial file:qemu-uefi-serial.log \
             -monitor none -no-reboot -no-shutdown \
             -d guest_errors,cpu_reset -D qemu-uefi-debug.log
@@ -342,23 +227,20 @@ jobs:
             cat qemu-uefi-debug.log
             exit 1
           fi
-          sha256sum NeuralZil-Legacy-BIOS.iso NeuralZil-Hybrid-BIOS-UEFI.iso > SHA256SUMS.txt
-          ls -lh NeuralZil-*.iso SHA256SUMS.txt
+          sha256sum NeutralZil.iso > SHA256SUMS.txt
+          ls -lh NeutralZil.iso SHA256SUMS.txt
 
       - name: Upload NeuralZil ISO images
         uses: actions/upload-artifact@v4
         with:
-          name: NeuralZil-ISO
+          name: NeutralZil-ISO
           path: |
-            zeal/build/NeuralZil-Legacy-BIOS.iso
-            zeal/build/NeuralZil-Hybrid-BIOS-UEFI.iso
+            zeal/build/NeutralZil.iso
             zeal/build/SHA256SUMS.txt
-            zeal/build/*-iso-report.txt
-            zeal/build/qemu-serial.log
-            zeal/build/qemu-debug.log
+            zeal/build/neutralzil-iso-report.txt
+            zeal/build/qemu-bios-serial.log
+            zeal/build/qemu-bios-debug.log
             zeal/build/qemu-uefi-serial.log
             zeal/build/qemu-uefi-debug.log
-            zeal/build/qemu-hybrid-bios-serial.log
-            zeal/build/qemu-hybrid-bios-debug.log
           if-no-files-found: error
           retention-days: 30
