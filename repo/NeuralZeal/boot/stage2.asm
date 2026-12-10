@@ -500,15 +500,19 @@ gdt_pm_entry:
     mov dx, 0x3F8
     mov al, 'D'
     out dx, al
-    mov eax, cr0
-    and eax, 0xFFFFFFFE
-    mov cr0, eax
+    ; Switch to a 16-bit protected-mode code segment before clearing PE.
+    jmp 0x18:gdt_pm16_exit
+
+bits 16
+gdt_pm16_exit:
     mov dx, 0x3F8
     mov al, 'E'
     out dx, al
+    mov eax, cr0
+    and eax, 0xFFFFFFFE
+    mov cr0, eax
     jmp 0x0000:gdt_rm_entry
 
-bits 16
 gdt_rm_entry:
     mov dx, 0x3F8
     mov al, 'F'
@@ -961,8 +965,9 @@ copy_words: dd 0
 align 8
 gdt_table:
     dq 0
-    dq 0x00CF9A000000FFFF
-    dq 0x00CF92000000FFFF
+    dq 0x00CF9A000000FFFF      ; 32-bit flat code
+    dq 0x00CF92000000FFFF      ; flat data
+    dq 0x00009A000000FFFF      ; 16-bit protected-mode exit code
 gdt_end:
 gdt_pointer:
     dw gdt_end - gdt_table - 1
