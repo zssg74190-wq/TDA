@@ -191,7 +191,8 @@ jobs:
           s = s.replace(old, ' $QEMU_HEADLESS || { rc=$?; if [ "$rc" -eq 124 ]; then echo "ERROR: QEMU stage timed out"; exit "$rc"; fi; }')
           p.write_text(s)
           PY
-          ./build-iso.sh --headless
+# --headless forces upstream '-display none' and overrides our VNC setting.
+          ./build-iso.sh
 
       - name: Save ZealOS bootstrap disk cache
         if: always() && steps.bootstrap-cache.outputs.cache-hit != 'true'
