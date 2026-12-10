@@ -160,9 +160,20 @@ jobs:
           REAL_QEMU="$(command -v qemu-system-x86_64)"
           ln -sf "$(command -v qemu-img)" "$WRAP/qemu-img"
           ln -sf "$(command -v qemu-nbd)" "$WRAP/qemu-nbd"
-          cat > "$WRAP/qemu-system-x86_64" <<EOF
-          #!/bin/sh
-          exec "$REAL_QEMU" -accel tcg,thread=multi "\$@"
+          cat > "$WRAP/qemu-system-x86_64" <<'EOF'
+          #!/bin/bash
+          set +e
+          case " $* " in
+            *"AUTO.ISO"*) stage=bootstrap ;;
+            *) stage=rebuild ;;
+          esac
+          echo "QEMU_STAGE_START=$stage timeout=15m args=$*"
+          timeout --signal=TERM --kill-after=30s 15m "$REAL_QEMU" -accel tcg,thread=multi -serial "file:$RUNNER_TEMP/$stage.serial.log" "$@"
+          rc=$?
+          echo "QEMU_STAGE_END=$stage exit=$rc"
+          if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then exit 124; fi
+          # ZealOS uses isa-debug-exit for normal guest completion (non-zero QEMU exit).
+          exit 0
           EOF
           cat > "$NO_KVM/lsmod" <<'EOF'
           #!/bin/sh
@@ -174,7 +185,29 @@ jobs:
           sudo modprobe -r nbd || true
           sudo modprobe nbd max_part=8
           chmod +x build-iso.sh
+          # The upstream script suppresses every QEMU exit with "|| true".
+          # Preserve isa-debug-exit completion but make a 15-minute timeout fatal.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("build-iso.sh")
+          s = p.read_text()
+          old = ' $QEMU_HEADLESS || true'
+          assert s.count(old) == 2, f"expected 2 QEMU launch tails, got {s.count(old)}"
+          s = s.replace(old, ' $QEMU_HEADLESS || { rc=$?; if [ "$rc" -eq 124 ]; then echo "ERROR: QEMU stage timed out"; exit "$rc"; fi; }')
+          p.write_text(s)
+          PY
           ./build-iso.sh --headless
+
+      - name: Upload QEMU build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeuralZil-QEMU-diagnostics
+          path: |
+            ${{ runner.temp }}/bootstrap.serial.log
+            ${{ runner.temp }}/rebuild.serial.log
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Prepare ISO artifacts and run QEMU smoke boot
         shell: bash
