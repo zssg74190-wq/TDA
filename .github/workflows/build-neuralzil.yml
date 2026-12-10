@@ -297,18 +297,18 @@ jobs:
             cat qemu-debug.log
             exit 1
           fi
-          OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f \\( -name 'OVMF_CODE_4M.fd' -o -name 'OVMF_CODE.fd' \\) -print -quit)"
-          OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f \\( -name 'OVMF_VARS_4M.fd' -o -name 'OVMF_VARS.fd' \\) -print -quit)"
+          OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f \( -name 'OVMF_CODE_4M.fd' -o -name 'OVMF_CODE.fd' \) -print -quit)"
+          OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f \( -name 'OVMF_VARS_4M.fd' -o -name 'OVMF_VARS.fd' \) -print -quit)"
           test -n "$OVMF_CODE" && test -n "$OVMF_VARS"
           cp "$OVMF_VARS" "$RUNNER_TEMP/OVMF_VARS.fd"
           set +e
-          timeout 75s qemu-system-x86_64 \\
-            -machine q35 -m 1024 -smp 2 \\
-            -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \\
-            -drive if=pflash,format=raw,file="$RUNNER_TEMP/OVMF_VARS.fd" \\
-            -cdrom NeuralZil-Hybrid-BIOS-UEFI.iso -boot d \\
-            -display none -serial file:qemu-uefi-serial.log \\
-            -monitor none -no-reboot -no-shutdown \\
+          timeout 75s qemu-system-x86_64 \
+            -machine q35 -m 1024 -smp 2 \
+            -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
+            -drive if=pflash,format=raw,file="$RUNNER_TEMP/OVMF_VARS.fd" \
+            -cdrom NeuralZil-Hybrid-BIOS-UEFI.iso -boot d \
+            -display none -serial file:qemu-uefi-serial.log \
+            -monitor none -no-reboot -no-shutdown \
             -d guest_errors,cpu_reset -D qemu-uefi-debug.log
           UEFI_STATUS=$?
           set -e
