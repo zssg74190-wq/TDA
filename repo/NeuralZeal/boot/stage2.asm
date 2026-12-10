@@ -468,8 +468,16 @@ gdt_move:
     mov [copy_src], edx
     mov [copy_dst], eax
     mov [copy_words], ecx
+    ; Keep the original 16-bit stack cache; do not promote SS:SP to a stale
+    ; 32-bit ESP while the processor is in protected mode.
+    mov dx, 0x3F8
+    mov al, 'A'
+    out dx, al
     cli
     lgdt [gdt_pointer]
+    mov al, 'B'
+    mov dx, 0x3F8
+    out dx, al
     mov eax, cr0
     or eax, 1
     mov cr0, eax
@@ -477,23 +485,34 @@ gdt_move:
 
 bits 32
 gdt_pm_entry:
+    mov dx, 0x3F8
+    mov al, 'C'
+    out dx, al
     mov ax, 0x10
     mov ds, ax
     mov es, ax
-    mov ss, ax
     mov esi, [copy_src]
     mov edi, [copy_dst]
     mov ecx, [copy_words]
     shl ecx, 1                  ; words -> bytes
     cld
     rep movsb
+    mov dx, 0x3F8
+    mov al, 'D'
+    out dx, al
     mov eax, cr0
     and eax, 0xFFFFFFFE
     mov cr0, eax
+    mov dx, 0x3F8
+    mov al, 'E'
+    out dx, al
     jmp 0x0000:gdt_rm_entry
 
 bits 16
 gdt_rm_entry:
+    mov dx, 0x3F8
+    mov al, 'F'
+    out dx, al
     xor ax, ax
     mov ds, ax
     mov es, ax
@@ -501,6 +520,9 @@ gdt_rm_entry:
     pop es
     pop ds
     popad
+    mov dx, 0x3F8
+    mov al, 'G'
+    out dx, al
     sti
     clc
     ret
