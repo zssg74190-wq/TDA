@@ -168,8 +168,8 @@ jobs:
             *"AUTO.ISO"*) stage=bootstrap ;;
             *) stage=rebuild ;;
           esac
-          echo "QEMU_STAGE_START=$stage timeout=15m args=$*"
-          timeout --signal=TERM --kill-after=30s 15m "$REAL_QEMU" -accel tcg,thread=multi -serial "file:$RUNNER_TEMP/$stage.serial.log" "$@"
+          echo "QEMU_STAGE_START=$stage timeout=60m args=$*"
+          timeout --signal=TERM --kill-after=60s 60m "$REAL_QEMU" -accel tcg,thread=multi -serial "file:$RUNNER_TEMP/$stage.serial.log" "$@"
           rc=$?
           echo "QEMU_STAGE_END=$stage exit=$rc"
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then exit 124; fi
