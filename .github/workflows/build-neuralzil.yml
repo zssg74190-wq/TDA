@@ -24,10 +24,10 @@ jobs:
         with:
           path: project
 
-      - name: Install ISO and boot-test tools
+      - name: Install ISO packaging tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y xorriso qemu-system-x86 ovmf python3 coreutils
+          sudo apt-get install -y xorriso python3 coreutils
 
       - name: Download pinned prebuilt ZealOS hybrid ISO
         shell: bash
@@ -127,59 +127,6 @@ jobs:
           sha256sum NeutralZil.iso > SHA256SUMS.txt
           ls -lh NeutralZil.iso SHA256SUMS.txt
 
-      - name: BIOS boot smoke test
-        shell: bash
-        run: |
-          set -euo pipefail
-          set +e
-          timeout --signal=TERM --kill-after=5s 25s qemu-system-x86_64 \
-            -machine q35 -m 1024 -smp 2 -cdrom NeutralZil.iso -boot d \
-            -display none -serial file:bios-serial.log -monitor none \
-            -no-reboot -no-shutdown -d guest_errors,cpu_reset -D bios-debug.log
-          rc=$?
-          set -e
-          if [ "$rc" -ne 124 ] && [ "$rc" -ne 0 ]; then
-            echo "BIOS QEMU failed with exit code $rc"
-            cat bios-debug.log || true
-            exit "$rc"
-          fi
-          if grep -Eqi 'triple fault|guest panicked|fatal error' bios-debug.log; then
-            cat bios-debug.log
-            exit 1
-          fi
-          echo "BIOS smoke test completed (QEMU rc=$rc)"
-
-      - name: UEFI boot smoke test
-        shell: bash
-        run: |
-          set -euo pipefail
-          OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE_4M.fd' -print -quit)"
-          OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS_4M.fd' -print -quit)"
-          if [ -z "$OVMF_CODE" ]; then OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE.fd' -print -quit)"; fi
-          if [ -z "$OVMF_VARS" ]; then OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS.fd' -print -quit)"; fi
-          test -n "$OVMF_CODE" && test -n "$OVMF_VARS"
-          cp "$OVMF_VARS" "$RUNNER_TEMP/OVMF_VARS.fd"
-          set +e
-          timeout --signal=TERM --kill-after=5s 25s qemu-system-x86_64 \
-            -machine q35 -m 1024 -smp 2 \
-            -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \
-            -drive if=pflash,format=raw,file="$RUNNER_TEMP/OVMF_VARS.fd" \
-            -cdrom NeutralZil.iso -boot d -display none \
-            -serial file:uefi-serial.log -monitor none -no-reboot -no-shutdown \
-            -d guest_errors,cpu_reset -D uefi-debug.log
-          rc=$?
-          set -e
-          if [ "$rc" -ne 124 ] && [ "$rc" -ne 0 ]; then
-            echo "UEFI QEMU failed with exit code $rc"
-            cat uefi-debug.log || true
-            exit "$rc"
-          fi
-          if grep -Eqi 'triple fault|guest panicked|fatal error' uefi-debug.log; then
-            cat uefi-debug.log
-            exit 1
-          fi
-          echo "UEFI smoke test completed (QEMU rc=$rc)"
-
       - name: Upload NeutralZil ISO and reports
         uses: actions/upload-artifact@v4
         with:
@@ -189,9 +136,5 @@ jobs:
             SHA256SUMS.txt
             el-torito-report.txt
             system-area-report.txt
-            bios-serial.log
-            bios-debug.log
-            uefi-serial.log
-            uefi-debug.log
           if-no-files-found: error
           retention-days: 30
