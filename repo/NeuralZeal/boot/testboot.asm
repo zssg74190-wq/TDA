@@ -99,7 +99,7 @@ m_ok:    db 'NZUSB-TEST-PASS', 13, 10, 0
 m_fail:  db 'E:cdread', 13, 10, 0
 
 ; Diagnostic marker checked by stage2 after it copies this boot image.
-times 0x100 - ($ - $) db 0
+times 0x1FA - ($ - $$) db 0
 db 'NZTB'
-times 510 - ($ - $) db 0
+times 510 - ($ - $$) db 0
 dw 0xAA55
