@@ -884,6 +884,8 @@ int13_handler:
     iret
 
 .ext:
+    ; Preserve BIOS drive number before EDX is reused to decode the DAP pointer.
+    mov [cs:req_drive], dl
     pusha
     push ds
     push es
@@ -912,7 +914,7 @@ int13_handler:
     movzx ecx, word [req_count]
     ; El Torito no-emulation drives (DL=E0) expose 2048-byte ISO blocks.
     ; Translate their LBA/count to the 512-byte units used by the RAM image.
-    cmp dl, 0xE0
+    cmp byte [req_drive], 0xE0
     jne .ext_units_ready
     shl eax, 2
     shl ecx, 2
@@ -921,7 +923,7 @@ int13_handler:
     jc .ext_err
     mov eax, [dst_lin]
     movzx ecx, word [req_count]
-    cmp dl, 0xE0
+    cmp byte [req_drive], 0xE0
     jne .ext_words_512
     shl ecx, 10                   ; 2048-byte blocks -> 1024 words each
     jmp .ext_words_ready
@@ -975,6 +977,7 @@ gdt_pointer:
 best_target: dd 0
 old_int13:  dd 0
 req_count:  dw 0
+req_drive:  db 0
 req_cx:     dw 0
 req_dx:     dw 0
 req_lba:    dd 0
