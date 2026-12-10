@@ -820,9 +820,9 @@ int13_handler:
     iret
 
 .chs:
-    mov [req_count], al
-    mov [req_cx], cx
-    mov [req_dx], dx
+    mov [cs:req_count], al
+    mov [cs:req_cx], cx
+    mov [cs:req_dx], dx
     pusha
     push ds
     push es
@@ -900,14 +900,14 @@ int13_handler:
     mov ds, dx
     mov bx, ax
     mov cx, [bx + 2]
-    mov [req_count], cx
+    mov [cs:req_count], cx
     mov eax, [bx + 8]
-    mov [req_lba], eax
+    mov [cs:req_lba], eax
     movzx edx, word [bx + 4]
     movzx edi, word [bx + 6]
     shl edi, 4
     add edi, edx
-    mov [dst_lin], edi
+    mov [cs:dst_lin], edi
     xor ax, ax
     mov ds, ax
     mov eax, [req_lba]
