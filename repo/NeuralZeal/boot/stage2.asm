@@ -454,40 +454,55 @@ load_payload:
     ret
 
 ; ---------------------------------------------------------------------------
-; gdt_move: EAX=dst linear, EDX=src linear, ECX=words (<=8000h). CF=result.
+; gdt_move: EAX=destination linear, EDX=source linear, ECX=word count.
+; The old INT 15h/87h copier only encoded 24-bit segment bases and silently
+; truncated RAM addresses above 16 MiB. Use flat 4-GiB protected-mode segments
+; for a bounded REP MOVSB, then return to real mode for the BIOS calls.
 gdt_move:
-    pusha
+    pushad
     push ds
     push es
     xor bx, bx
     mov ds, bx
     mov es, bx
-    mov [mv_words], cx
-    mov di, GDT
-    mov cx, 32
+    mov [copy_src], edx
+    mov [copy_dst], eax
+    mov [copy_words], ecx
+    cli
+    lgdt [gdt_pointer]
+    mov eax, cr0
+    or eax, 1
+    mov cr0, eax
+    jmp 0x08:gdt_pm_entry
+
+bits 32
+gdt_pm_entry:
+    mov ax, 0x10
+    mov ds, ax
+    mov es, ax
+    mov ss, ax
+    mov esi, [copy_src]
+    mov edi, [copy_dst]
+    mov ecx, [copy_words]
+    shl ecx, 1                  ; words -> bytes
+    cld
+    rep movsb
+    mov eax, cr0
+    and eax, 0xFFFFFFFE
+    mov cr0, eax
+    jmp 0x0000:gdt_rm_entry
+
+bits 16
+gdt_rm_entry:
     xor ax, ax
-    rep stosw
-    mov word [GDT + 8], 0xFFFF      ; desc1: code base 0
-    mov byte [GDT + 13], 0x9A
-    mov word [GDT + 16], 0xFFFF     ; desc2: data base 0
-    mov byte [GDT + 21], 0x92
-    mov word [GDT + 24], 0xFFFF     ; desc3: source
-    mov word [GDT + 26], dx
-    shr edx, 16
-    mov byte [GDT + 28], dl
-    mov byte [GDT + 29], 0x92
-    mov word [GDT + 32], 0xFFFF     ; desc4: destination
-    mov word [GDT + 34], ax
-    shr eax, 16
-    mov byte [GDT + 36], al
-    mov byte [GDT + 37], 0x92
-    mov si, GDT
-    mov cx, [mv_words]
-    mov ah, 0x87
-    int 0x15
+    mov ds, ax
+    mov es, ax
+    mov ss, ax
     pop es
     pop ds
-    popa
+    popad
+    sti
+    clc
     ret
 
 ; ---------------------------------------------------------------------------
@@ -918,7 +933,18 @@ bios_status: db 0
 hex_byte:   db 0
 edd_params: dw 30
             times 28 db 0
-mv_words:   dw 0
+copy_src:   dd 0
+copy_dst:   dd 0
+copy_words: dd 0
+align 8
+gdt_table:
+    dq 0
+    dq 0x00CF9A000000FFFF
+    dq 0x00CF92000000FFFF
+gdt_end:
+gdt_pointer:
+    dw gdt_end - gdt_table - 1
+    dd gdt_table
 best_target: dd 0
 old_int13:  dd 0
 req_count:  dw 0
