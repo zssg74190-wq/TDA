@@ -148,7 +148,7 @@ jobs:
           create = '"$QEMU_BIN_PATH/qemu-img" create -f raw "$TMPDISK" 1024M\n'
           boot = '"$QEMU_BIN_PATH/qemu-system-x86_64" -machine q35 $KVM -drive format=raw,file="$TMPDISK" -m 1G -rtc base=localtime -smp 4 -cdrom AUTO.ISO -device isa-debug-exit $QEMU_HEADLESS || true\n'
           assert s.count(create + boot) == 1, "bootstrap sequence changed"
-          cached = create + 'if [ -s "$BOOTSTRAP_CACHE" ]; then\n\tcp "$BOOTSTRAP_CACHE" "$TMPDISK"\n\techo "Using cached clean ZealOS bootstrap disk"\nelse\n' + boot + 'cp "$TMPDISK" "$BOOTSTRAP_CACHE"\necho "Saved clean ZealOS bootstrap disk cache"\nfi\n'
+          cached = create + 'if [ -s "$BOOTSTRAP_CACHE" ]; then\n\tcp --sparse=always "$BOOTSTRAP_CACHE" "$TMPDISK"\n\techo "Using cached clean ZealOS bootstrap disk"\nelse\n' + boot + 'cp --sparse=always "$TMPDISK" "$BOOTSTRAP_CACHE"\necho "Saved clean ZealOS bootstrap disk cache"\nfi\n'
           s = s.replace(create + boot, cached)
           p.write_text(s)
           PY
