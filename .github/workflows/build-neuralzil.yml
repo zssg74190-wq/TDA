@@ -297,6 +297,26 @@ jobs:
             cat qemu-debug.log
             exit 1
           fi
+          # The hybrid ISO must boot through both firmware paths.
+          set +e
+          timeout 75s qemu-system-x86_64 \
+            -machine q35 -m 1024 -smp 2 \
+            -cdrom NeuralZil-Hybrid-BIOS-UEFI.iso -boot d \
+            -display none -serial file:qemu-hybrid-bios-serial.log \
+            -monitor none -no-reboot -no-shutdown \
+            -d guest_errors,cpu_reset -D qemu-hybrid-bios-debug.log
+          HYBRID_BIOS_STATUS=$?
+          set -e
+          if [ "$HYBRID_BIOS_STATUS" -ne 0 ] && [ "$HYBRID_BIOS_STATUS" -ne 124 ]; then
+            echo "Hybrid BIOS QEMU exited unexpectedly: $HYBRID_BIOS_STATUS"
+            cat qemu-hybrid-bios-debug.log || true
+            exit "$HYBRID_BIOS_STATUS"
+          fi
+          if grep -Eqi 'triple fault|guest panicked|fatal' qemu-hybrid-bios-debug.log; then
+            echo "Hybrid BIOS QEMU reported a guest fatal error"
+            cat qemu-hybrid-bios-debug.log
+            exit 1
+          fi
           OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f \( -name 'OVMF_CODE_4M.fd' -o -name 'OVMF_CODE.fd' \) -print -quit)"
           OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f \( -name 'OVMF_VARS_4M.fd' -o -name 'OVMF_VARS.fd' \) -print -quit)"
           test -n "$OVMF_CODE" && test -n "$OVMF_VARS"
@@ -338,5 +358,7 @@ jobs:
             zeal/build/qemu-debug.log
             zeal/build/qemu-uefi-serial.log
             zeal/build/qemu-uefi-debug.log
+            zeal/build/qemu-hybrid-bios-serial.log
+            zeal/build/qemu-hybrid-bios-debug.log
           if-no-files-found: error
           retention-days: 30
