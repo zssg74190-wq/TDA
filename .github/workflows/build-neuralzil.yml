@@ -63,13 +63,13 @@ jobs:
               Cd("::/Home/NeuralZil");;
               Load("NeuralStart.HC");
               Cd("::/");
-              "\\nNeuralZil modules loaded. Run NeuralInit(); to initialize.\\n";
+              "\nNeuralZil modules loaded. Run NeuralInit(); to initialize.\n";
             }
           }
           catch
           {
             Cd("::/");
-            "\\nNeuralZil module load failed; inspect Debug.\\n";
+            "\nNeuralZil module load failed; inspect Debug.\n";
           }
           '''
           p.write_text(s)
@@ -78,10 +78,10 @@ jobs:
           // NeuralZil launcher. Defines subsystem functions but does not auto-run the demo.
           Cd(__DIR__);;
           Load("NeuralStart.HC");
-          Print("\\nNeuralZil loaded. Run NeuralInit(); to initialize, NeuralRunAll(); for tests/demo.\\n");
+          Print("\nNeuralZil loaded. Run NeuralInit(); to initialize, NeuralRunAll(); for tests/demo.\n");
           EOF
-          printf 'NeuralZil build source: %s\\n' "$(git -C project rev-parse HEAD)" > zeal/src/Home/NeuralZil/BUILD-INFO.TXT
-          printf 'ZealOS base source: %s\\n' "$(git -C zeal rev-parse HEAD)" >> zeal/src/Home/NeuralZil/BUILD-INFO.TXT
+          printf 'NeuralZil build source: %s\n' "$(git -C project rev-parse HEAD)" > zeal/src/Home/NeuralZil/BUILD-INFO.TXT
+          printf 'ZealOS base source: %s\n' "$(git -C zeal rev-parse HEAD)" >> zeal/src/Home/NeuralZil/BUILD-INFO.TXT
 
       - name: Restore ZealOS bootstrap disk cache
         id: bootstrap-cache
@@ -120,7 +120,7 @@ jobs:
                   data += part
               return data.decode("utf-8", "replace")
           def command(sock, value):
-              sock.sendall((value + "\\n").encode())
+              sock.sendall((value + "\n").encode())
               return read_prompt(sock)
           while os.path.exists(monitor) or not os.path.isfile(output):
               try:
@@ -137,8 +137,8 @@ jobs:
                   print("LIVE_GUEST_SCREEN_TEXT=" + (text[:1200] if text else "<no text detected>"), flush=True)
                   print("LIVE_QEMU_STATUS=" + " ".join(status.split())[-500:], flush=True)
                   with open(capture_log, "a") as log:
-                      log.write("CAPTURE_OK " + time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\\n")
-                      log.write("SCREEN_TEXT " + text + "\\n")
+                      log.write("CAPTURE_OK " + time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\n")
+                      log.write("SCREEN_TEXT " + text + "\n")
               except Exception as exc:
                   print("LIVE_SCREEN_CAPTURE_RETRY=" + repr(exc), flush=True)
                   if not os.path.exists(monitor):
