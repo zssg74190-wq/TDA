@@ -168,8 +168,15 @@ jobs:
             *"AUTO.ISO"*) stage=bootstrap ;;
             *) stage=rebuild ;;
           esac
-          echo "QEMU_STAGE_START=$stage timeout=60m args=$*"
-          timeout --signal=TERM --kill-after=60s 60m "$REAL_QEMU" -accel tcg,thread=multi -serial "file:$RUNNER_TEMP/$stage.serial.log" "$@"
+          ACCEL=(-accel tcg,thread=multi)
+          if [ -e /dev/kvm ]; then
+            sudo chmod a+rw /dev/kvm || true
+            if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+              ACCEL=(-accel kvm)
+            fi
+          fi
+          echo "QEMU_STAGE_START=$stage timeout=60m accel=${ACCEL[*]} args=$*"
+          timeout --signal=TERM --kill-after=60s 60m "$REAL_QEMU" "${ACCEL[@]}" -serial "file:$RUNNER_TEMP/$stage.serial.log" "$@"
           rc=$?
           echo "QEMU_STAGE_END=$stage exit=$rc"
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then exit 124; fi
@@ -187,7 +194,7 @@ jobs:
           sudo modprobe nbd max_part=8
           chmod +x build-iso.sh
           # The upstream script suppresses every QEMU exit with "|| true".
-          # Preserve isa-debug-exit completion but make a 15-minute timeout fatal.
+          # Preserve isa-debug-exit completion but make a 60-minute timeout fatal.
           python3 - <<'PY'
           from pathlib import Path
           p = Path("build-iso.sh")
