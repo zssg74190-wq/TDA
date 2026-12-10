@@ -21,7 +21,6 @@ start:
     call serial_init
     mov si, msg_hello
     call print
-
     ; reset the boot disk (USB stick via BIOS)
     mov ah, 0x00
     mov dl, [boot_drive]
@@ -66,7 +65,7 @@ start:
     jne .badimg
     mov si, cfg                ; config pointer for stage2
     mov dl, [boot_drive]
-    jmp 0x0000:0x8000
+    jmp 0x0000:0x8004      ; skip the 4-byte NZS2 signature; execute the jump-to-entry stub
 
 .badimg:
     mov si, msg_bad

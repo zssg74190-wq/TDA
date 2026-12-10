@@ -38,22 +38,6 @@ entry:
     mov sp, 0x7000
     mov [boot_drive], dl
     call serial_init
-    ; Stage1 is loaded at 0000:7C00; config is expected at physical 0x7D80.
-    ; Print the source magic bytes before copying to reveal address/layout faults.
-    push si
-    push cx
-    mov si, 0x7D80
-    mov cx, 4
-dbg_cfg_magic:
-    lodsb
-    mov ah, 0x0E
-    mov bx, 0x0007
-    int 0x10
-    mov dx, 0x3F8
-    out dx, al
-    loop dbg_cfg_magic
-    pop cx
-    pop si
     mov si, 0x7D80
     mov di, CFG
     mov cx, 16                  ; 32 bytes config
@@ -125,10 +109,10 @@ serial_init:
 print_hex8:
     push ax
     push bx
-    mov bl, al
+    mov [hex_byte], al
     shr al, 4
     call print_hex_nibble
-    mov al, bl
+    mov al, [hex_byte]
     and al, 0x0F
     call print_hex_nibble
     pop bx
@@ -143,11 +127,13 @@ print_hex_nibble:
 .digit:
     add al, '0'
 .emit:
+    ; Emit the diagnostic byte to UART before BIOS video services. Some
+    ; INT 10h implementations modify AL, which would corrupt serial logs.
+    mov dx, 0x3F8
+    out dx, al
     mov ah, 0x0E
     mov bx, 0x0007
     int 0x10
-    mov dx, 0x3F8
-    out dx, al
     ret
 
 ; print: ASCIIZ DS:SI -> INT 10h + COM1 mirror
@@ -354,40 +340,58 @@ load_payload:
     ret
 
 ; ---------------------------------------------------------------------------
-; gdt_move: EAX=dst linear, EDX=src linear, ECX=words (<=8000h). CF=result.
+; gdt_move: EAX=destination linear, EDX=source linear, ECX=word count.
+; The old INT 15h/87h copier only encoded 24-bit segment bases and silently
+; truncated RAM addresses above 16 MiB. Use flat 4-GiB protected-mode segments
+; for a bounded REP MOVSB, then return to real mode for the BIOS calls.
 gdt_move:
-    pusha
+    pushad
     push ds
     push es
     xor bx, bx
     mov ds, bx
     mov es, bx
-    mov [mv_words], cx
-    mov di, GDT
-    mov cx, 32
+    mov [copy_src], edx
+    mov [copy_dst], eax
+    mov [copy_words], ecx
+    cli
+    lgdt [gdt_pointer]
+    mov eax, cr0
+    or eax, 1
+    mov cr0, eax
+    jmp 0x08:gdt_pm_entry
+
+bits 32
+gdt_pm_entry:
+    mov ax, 0x10
+    mov ds, ax
+    mov es, ax
+    mov esi, [copy_src]
+    mov edi, [copy_dst]
+    mov ecx, [copy_words]
+    shl ecx, 1                  ; words -> bytes
+    cld
+    rep movsb
+    ; Switch to a 16-bit protected-mode code segment before clearing PE.
+    jmp 0x18:gdt_pm16_exit
+
+bits 16
+gdt_pm16_exit:
+    mov eax, cr0
+    and eax, 0xFFFFFFFE
+    mov cr0, eax
+    jmp 0x0000:gdt_rm_entry
+
+gdt_rm_entry:
     xor ax, ax
-    rep stosw
-    mov word [GDT + 8], 0xFFFF      ; desc1: code base 0
-    mov byte [GDT + 13], 0x9A
-    mov word [GDT + 16], 0xFFFF     ; desc2: data base 0
-    mov byte [GDT + 21], 0x92
-    mov word [GDT + 24], 0xFFFF     ; desc3: source
-    mov word [GDT + 26], dx
-    shr edx, 16
-    mov byte [GDT + 28], dl
-    mov byte [GDT + 29], 0x92
-    mov word [GDT + 32], 0xFFFF     ; desc4: destination
-    mov word [GDT + 34], ax
-    shr eax, 16
-    mov byte [GDT + 36], al
-    mov byte [GDT + 37], 0x92
-    mov si, GDT
-    mov cx, [mv_words]
-    mov ah, 0x87
-    int 0x15
+    mov ds, ax
+    mov es, ax
+    mov ss, ax
     pop es
     pop ds
-    popa
+    popad
+    sti
+    clc
     ret
 
 ; ---------------------------------------------------------------------------
@@ -491,11 +495,7 @@ install_hook:
 ; ---------------------------------------------------------------------------
 ; chainload: copy native boot sector (512B) from RAM image to 0x7C00, jump.
 chainload:
-    mov eax, [CFG + 24]             ; boot image LBA (0 if no-emulation)
-    cmp dword [CFG + 28], 0
-    jne .got
-    xor eax, eax
-.got:
+    mov eax, [CFG + 24]             ; El Torito boot image LBA in 512-byte units
     shl eax, 9
     add eax, [CFG + 20]
     mov edx, eax                    ; src linear
@@ -505,11 +505,13 @@ chainload:
     jc err_move
     mov si, msg_handoff
     call print
+    ; El Torito media type 0 is valid No-Emulation and uses virtual CD DL=E0.
+    ; Media type 4 is hard-disk emulation; floppy-emulation types use DL=00.
     mov dl, 0xE0
-    cmp dword [CFG + 28], 0
-    je .go
     cmp dword [CFG + 28], 4
     je .hdd
+    cmp dword [CFG + 28], 0
+    je .go
     mov dl, 0x00
     jmp .go
 .hdd:
@@ -659,9 +661,9 @@ int13_handler:
     iret
 
 .chs:
-    mov [req_count], al
-    mov [req_cx], cx
-    mov [req_dx], dx
+    mov [cs:req_count], al
+    mov [cs:req_cx], cx
+    mov [cs:req_dx], dx
     pusha
     push ds
     push es
@@ -723,6 +725,8 @@ int13_handler:
     iret
 
 .ext:
+    ; Preserve BIOS drive number before EDX is reused to decode the DAP pointer.
+    mov [cs:req_drive], dl
     pusha
     push ds
     push es
@@ -737,21 +741,21 @@ int13_handler:
     mov ds, dx
     mov bx, ax
     mov cx, [bx + 2]
-    mov [req_count], cx
+    mov [cs:req_count], cx
     mov eax, [bx + 8]
-    mov [req_lba], eax
+    mov [cs:req_lba], eax
     movzx edx, word [bx + 4]
     movzx edi, word [bx + 6]
     shl edi, 4
     add edi, edx
-    mov [dst_lin], edi
+    mov [cs:dst_lin], edi
     xor ax, ax
     mov ds, ax
     mov eax, [req_lba]
     movzx ecx, word [req_count]
     ; El Torito no-emulation drives (DL=E0) expose 2048-byte ISO blocks.
     ; Translate their LBA/count to the 512-byte units used by the RAM image.
-    cmp dl, 0xE0
+    cmp byte [req_drive], 0xE0
     jne .ext_units_ready
     shl eax, 2
     shl ecx, 2
@@ -760,7 +764,7 @@ int13_handler:
     jc .ext_err
     mov eax, [dst_lin]
     movzx ecx, word [req_count]
-    cmp dl, 0xE0
+    cmp byte [req_drive], 0xE0
     jne .ext_words_512
     shl ecx, 10                   ; 2048-byte blocks -> 1024 words each
     jmp .ext_words_ready
@@ -795,10 +799,24 @@ cat_lba:    dd 0
 cur_lba:    dd 0
 cur_dst:    dd 0
 bios_status: db 0
-mv_words:   dw 0
+hex_byte:   db 0
+copy_src:   dd 0
+copy_dst:   dd 0
+copy_words: dd 0
+align 8
+gdt_table:
+    dq 0
+    dq 0x00CF9A000000FFFF      ; 32-bit flat code
+    dq 0x00CF92000000FFFF      ; flat data
+    dq 0x00009A000000FFFF      ; 16-bit protected-mode exit code
+gdt_end:
+gdt_pointer:
+    dw gdt_end - gdt_table - 1
+    dd gdt_table
 best_target: dd 0
 old_int13:  dd 0
 req_count:  dw 0
+req_drive:  db 0
 req_cx:     dw 0
 req_dx:     dw 0
 req_lba:    dd 0
