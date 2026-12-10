@@ -127,7 +127,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             build-essential make gcc g++ nasm git curl \
-            qemu-system-x86 qemu-utils xorriso parted kmod \
+            qemu-system-x86 qemu-utils xorriso parted kmod ovmf \
             ca-certificates coreutils util-linux
 
       - name: Overlay NeuralZil into ZealOS source tree
@@ -148,6 +148,13 @@ jobs:
           printf 'NeuralZil build source: %s\\n' "$(git -C project rev-parse HEAD)" > zeal/src/Home/NeuralZil/BUILD-INFO.TXT
           printf 'ZealOS base source: %s\\n' "$(git -C zeal rev-parse HEAD)" >> zeal/src/Home/NeuralZil/BUILD-INFO.TXT
 
+      - name: Restore ZealOS bootstrap disk cache
+        id: bootstrap-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/zealos-bootstrap.raw
+          key: zeal-bootstrap-${{ hashFiles('zeal/build/AUTO.ISO') }}
+
       - name: Build native BIOS and hybrid BIOS/UEFI ISO images
         shell: bash
         run: |
@@ -159,6 +166,7 @@ jobs:
           mkdir -p "$WRAP" "$NO_KVM"
           REAL_QEMU="$(command -v qemu-system-x86_64)"
           export REAL_QEMU
+          export BOOTSTRAP_CACHE="$RUNNER_TEMP/zealos-bootstrap.raw"
           ln -sf "$(command -v qemu-img)" "$WRAP/qemu-img"
           ln -sf "$(command -v qemu-nbd)" "$WRAP/qemu-nbd"
           cat > "$WRAP/qemu-system-x86_64" <<'EOF'
@@ -175,8 +183,8 @@ jobs:
               ACCEL=(-accel kvm)
             fi
           fi
-          echo "QEMU_STAGE_START=$stage timeout=60m accel=${ACCEL[*]} args=$*"
-          timeout --signal=TERM --kill-after=60s 60m "$REAL_QEMU" "${ACCEL[@]}" -serial "file:$RUNNER_TEMP/$stage.serial.log" "$@"
+          echo "QEMU_STAGE_START=$stage timeout=60m accel=${ACCEL[*]} cpu=max args=$*"
+          timeout --signal=TERM --kill-after=60s 60m "$REAL_QEMU" "${ACCEL[@]}" -cpu max -serial "file:$RUNNER_TEMP/$stage.serial.log" "$@"
           rc=$?
           echo "QEMU_STAGE_END=$stage exit=$rc"
           if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then exit 124; fi
@@ -202,9 +210,21 @@ jobs:
           old = ' $QEMU_HEADLESS || true'
           assert s.count(old) == 2, f"expected 2 QEMU launch tails, got {s.count(old)}"
           s = s.replace(old, ' $QEMU_HEADLESS || { rc=$?; if [ "$rc" -eq 124 ]; then echo "ERROR: QEMU stage timed out"; exit "$rc"; fi; }')
+          create = '"$QEMU_BIN_PATH/qemu-img" create -f raw "$TMPDISK" 1024M\\n'
+          boot = '"$QEMU_BIN_PATH/qemu-system-x86_64" -machine q35 $KVM -drive format=raw,file="$TMPDISK" -m 1G -rtc base=localtime -smp 4 -cdrom AUTO.ISO -device isa-debug-exit $QEMU_HEADLESS || true\\n'
+          assert s.count(create + boot) == 1, "bootstrap sequence changed"
+          cached = create + 'if [ -s "$BOOTSTRAP_CACHE" ]; then\\n\\tcp "$BOOTSTRAP_CACHE" "$TMPDISK"\\n\\techo "Using cached clean ZealOS bootstrap disk"\\nelse\\n' + boot + 'cp "$TMPDISK" "$BOOTSTRAP_CACHE"\\necho "Saved clean ZealOS bootstrap disk cache"\\nfi\\n'
+          s = s.replace(create + boot, cached)
           p.write_text(s)
           PY
           ./build-iso.sh --headless
+
+      - name: Save ZealOS bootstrap disk cache
+        if: always() && steps.bootstrap-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/zealos-bootstrap.raw
+          key: zeal-bootstrap-${{ hashFiles('zeal/build/AUTO.ISO') }}
 
       - name: Upload QEMU build diagnostics
         if: always()
