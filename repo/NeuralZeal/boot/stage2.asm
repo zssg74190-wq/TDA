@@ -611,7 +611,7 @@ chainload:
     jc err_move
     mov si, msg_dbg_copied
     call print
-    mov eax, [0x7D00]               ; expected 'NZTB' marker at boot-sector + 0x100
+    mov eax, [0x7DFA]               ; expected 'NZTB' marker at boot-sector + 0x1FA
     call print_hex32
     cmp eax, 0x42545A4E
     jne .copy_bad
