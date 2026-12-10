@@ -38,6 +38,28 @@ entry:
     mov sp, 0x7000
     mov [boot_drive], dl
     call serial_init
+    ; Raw snapshots of the boot drive before and after the E820 memory scan.
+    mov si, msg_dbg_entry_drive
+    call print
+    mov al, [boot_drive]
+    mov dx, 0x3F8
+    out dx, al
+    ; Stage1 is loaded at 0000:7C00; config is expected at physical 0x7D80.
+    ; Print the source magic bytes before copying to reveal address/layout faults.
+    push si
+    push cx
+    mov si, 0x7D80
+    mov cx, 4
+dbg_cfg_magic:
+    lodsb
+    mov ah, 0x0E
+    mov bx, 0x0007
+    int 0x10
+    mov dx, 0x3F8
+    out dx, al
+    loop dbg_cfg_magic
+    pop cx
+    pop si
     mov si, 0x7D80
     mov di, CFG
     mov cx, 16                  ; 32 bytes config
@@ -103,6 +125,26 @@ serial_init:
     mov dx, 0x3FC
     mov al, 0x0B
     out dx, al
+    ret
+
+; Print EAX as eight hexadecimal digits to VGA and COM1.
+print_hex32:
+    push eax
+    push ebx
+    mov ebx, eax
+    mov eax, ebx
+    shr eax, 24
+    call print_hex8
+    mov eax, ebx
+    shr eax, 16
+    call print_hex8
+    mov eax, ebx
+    shr eax, 8
+    call print_hex8
+    mov eax, ebx
+    call print_hex8
+    pop ebx
+    pop eax
     ret
 
 ; Print AL as two hexadecimal digits to VGA and COM1.
@@ -262,6 +304,78 @@ load_payload:
     xor ax, ax
     mov ds, ax
     mov es, ax
+    mov si, msg_dbg_post_e820_drive
+    call print
+    mov al, [boot_drive]
+    mov dx, 0x3F8
+    out dx, al
+
+    ; Diagnostic: show BIOS drive, payload LBA/count, and EDD-reported size.
+    mov si, msg_dbg_drive
+    call print
+    mov al, [boot_drive]
+    call print_hex8
+    mov si, msg_dbg_lba
+    call print
+    mov eax, [CFG + 4]
+    call print_hex32
+    mov si, msg_dbg_count
+    call print
+    mov eax, [CFG + 8]
+    call print_hex32
+
+    mov word [edd_params], 30
+    push ds
+    push es
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
+    mov si, edd_params
+    mov dl, [boot_drive]
+    mov ah, 0x48
+    int 0x13
+    pop es
+    pop ds
+    jc .edd_bad
+    mov si, msg_dbg_edd
+    call print
+    mov eax, [edd_params + 16]
+    call print_hex32
+    jmp .edd_done
+.edd_bad:
+    mov si, msg_dbg_edd_err
+    call print
+    mov al, ah
+    call print_hex8
+.edd_done:
+    ; Probe a known-good low LBA using the same DAP buffer and destination.
+    mov word [dap + 2], 1
+    mov dword [dap + 8], 1
+    mov dword [dap + 12], 0
+    mov word [dap + 4], 0
+    mov word [dap + 6], CHUNK_SEG
+    push ds
+    push es
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
+    mov si, dap
+    mov dl, [boot_drive]
+    mov ah, 0x42
+    int 0x13
+    pop es
+    pop ds
+    jc .probe_bad
+    mov si, msg_dbg_probe_ok
+    call print
+    jmp .probe_done
+.probe_bad:
+    mov [bios_status], ah
+    mov si, msg_dbg_probe_err
+    call print
+    mov al, [bios_status]
+    call print_hex8
+.probe_done:
     mov eax, [CFG + 4]
     mov [cur_lba], eax
     mov eax, [CFG + 20]
@@ -354,8 +468,16 @@ gdt_move:
     mov [copy_src], edx
     mov [copy_dst], eax
     mov [copy_words], ecx
+    ; Keep the original 16-bit stack cache; do not promote SS:SP to a stale
+    ; 32-bit ESP while the processor is in protected mode.
+    mov dx, 0x3F8
+    mov al, 'A'
+    out dx, al
     cli
     lgdt [gdt_pointer]
+    mov al, 'B'
+    mov dx, 0x3F8
+    out dx, al
     mov eax, cr0
     or eax, 1
     mov cr0, eax
@@ -363,6 +485,9 @@ gdt_move:
 
 bits 32
 gdt_pm_entry:
+    mov dx, 0x3F8
+    mov al, 'C'
+    out dx, al
     mov ax, 0x10
     mov ds, ax
     mov es, ax
@@ -372,17 +497,26 @@ gdt_pm_entry:
     shl ecx, 1                  ; words -> bytes
     cld
     rep movsb
+    mov dx, 0x3F8
+    mov al, 'D'
+    out dx, al
     ; Switch to a 16-bit protected-mode code segment before clearing PE.
     jmp 0x18:gdt_pm16_exit
 
 bits 16
 gdt_pm16_exit:
+    mov dx, 0x3F8
+    mov al, 'E'
+    out dx, al
     mov eax, cr0
     and eax, 0xFFFFFFFE
     mov cr0, eax
     jmp 0x0000:gdt_rm_entry
 
 gdt_rm_entry:
+    mov dx, 0x3F8
+    mov al, 'F'
+    out dx, al
     xor ax, ax
     mov ds, ax
     mov es, ax
@@ -390,6 +524,9 @@ gdt_rm_entry:
     pop es
     pop ds
     popad
+    mov dx, 0x3F8
+    mov al, 'G'
+    out dx, al
     sti
     clc
     ret
@@ -495,7 +632,17 @@ install_hook:
 ; ---------------------------------------------------------------------------
 ; chainload: copy native boot sector (512B) from RAM image to 0x7C00, jump.
 chainload:
+    mov si, msg_dbg_chain
+    call print
     mov eax, [CFG + 24]             ; El Torito boot image LBA in 512-byte units
+    call print_hex32
+    mov si, msg_dbg_ram
+    call print
+    mov eax, [CFG + 20]
+    call print_hex32
+    shl eax, 9
+    ; Recompute source from the unmodified LBA (EAX was used only for trace).
+    mov eax, [CFG + 24]
     shl eax, 9
     add eax, [CFG + 20]
     mov edx, eax                    ; src linear
@@ -503,6 +650,14 @@ chainload:
     mov ecx, 256                    ; 512 bytes
     call gdt_move
     jc err_move
+    mov si, msg_dbg_copied
+    call print
+    mov eax, [0x7DFA]               ; expected 'NZTB' marker at boot-sector + 0x1FA
+    call print_hex32
+    cmp eax, 0x42545A4E
+    jne .copy_bad
+    mov si, msg_dbg_marker_ok
+    call print
     mov si, msg_handoff
     call print
     ; El Torito media type 0 is valid No-Emulation and uses virtual CD DL=E0.
@@ -521,6 +676,10 @@ chainload:
     mov ds, ax
     mov es, ax
     jmp 0x0000:0x7C00
+.copy_bad:
+    mov si, msg_dbg_marker_bad
+    call print
+    jmp halt
 
 ; ---------------------------------------------------------------------------
 ; calc_geom: fill g_heads/g_spt/g_cyls for drive DL (uses CFG media)
@@ -800,6 +959,8 @@ cur_lba:    dd 0
 cur_dst:    dd 0
 bios_status: db 0
 hex_byte:   db 0
+edd_params: dw 30
+            times 28 db 0
 copy_src:   dd 0
 copy_dst:   dd 0
 copy_words: dd 0
@@ -835,9 +996,23 @@ msg_dot:     db '.', 0
 msg_loaded:  db ' RAM-OK ', 0
 msg_elt:     db 'ELT-OK ', 0
 msg_handoff: db 'HANDOFF', 13, 10, 0
+msg_dbg_chain: db ' IMG=', 0
+msg_dbg_ram: db ' BASE=', 0
+msg_dbg_copied: db ' COPY=', 0
+msg_dbg_marker_ok: db ' MARKER-OK', 0
+msg_dbg_marker_bad: db ' MARKER-BAD', 0
 msg_ecfg:    db 'E:cfg', 0
 msg_eram:    db 'E:ram', 0
 msg_eread:   db 'E:read', 0
 msg_emove:   db 'E:move', 0
+msg_dbg_drive:    db ' D=', 0
+msg_dbg_lba:      db ' L=', 0
+msg_dbg_count:    db ' N=', 0
+msg_dbg_edd:      db ' EDD=', 0
+msg_dbg_edd_err:  db ' EDDERR=', 0
+msg_dbg_probe_ok: db ' P1OK', 0
+msg_dbg_probe_err: db ' P1E=', 0
+msg_dbg_entry_drive: db ' S2DL=', 0
+msg_dbg_post_e820_drive: db ' RAMDL=', 0
 
 times 63 * 512 - ($ - $$) db 0
