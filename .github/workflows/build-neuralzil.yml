@@ -73,6 +73,7 @@ jobs:
               "-extract", "/HomeSys.ZC", str(p)
           ], check=True)
           s = p.read_text()
+          p.chmod(0o644)  # xorriso restores ISO ownership/mode; make extracted file writable
           marker = "// NEUTRALZIL_STARTUP"
           assert marker not in s, "startup marker already exists"
           s += '''
