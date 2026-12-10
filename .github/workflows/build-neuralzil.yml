@@ -158,6 +158,7 @@ jobs:
           NO_KVM="$RUNNER_TEMP/no-kvm"
           mkdir -p "$WRAP" "$NO_KVM"
           REAL_QEMU="$(command -v qemu-system-x86_64)"
+          export REAL_QEMU
           ln -sf "$(command -v qemu-img)" "$WRAP/qemu-img"
           ln -sf "$(command -v qemu-nbd)" "$WRAP/qemu-nbd"
           cat > "$WRAP/qemu-system-x86_64" <<'EOF'
