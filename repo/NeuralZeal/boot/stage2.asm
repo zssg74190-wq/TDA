@@ -591,11 +591,17 @@ install_hook:
 ; ---------------------------------------------------------------------------
 ; chainload: copy native boot sector (512B) from RAM image to 0x7C00, jump.
 chainload:
-    mov eax, [CFG + 24]             ; boot image LBA (zero only if no entry)
-    test eax, eax
-    jnz .got
-    xor eax, eax
-.got:
+    mov si, msg_dbg_chain
+    call print
+    mov eax, [CFG + 24]             ; El Torito boot image LBA in 512-byte units
+    call print_hex32
+    mov si, msg_dbg_ram
+    call print
+    mov eax, [CFG + 20]
+    call print_hex32
+    shl eax, 9
+    ; Recompute source from the unmodified LBA (EAX was used only for trace).
+    mov eax, [CFG + 24]
     shl eax, 9
     add eax, [CFG + 20]
     mov edx, eax                    ; src linear
@@ -603,6 +609,14 @@ chainload:
     mov ecx, 256                    ; 512 bytes
     call gdt_move
     jc err_move
+    mov si, msg_dbg_copied
+    call print
+    mov eax, [0x7D00]               ; expected 'NZTB' marker at boot-sector + 0x100
+    call print_hex32
+    cmp eax, 0x42545A4E
+    jne .copy_bad
+    mov si, msg_dbg_marker_ok
+    call print
     mov si, msg_handoff
     call print
     ; El Torito media type 0 is valid No-Emulation and uses virtual CD DL=E0.
@@ -621,6 +635,10 @@ chainload:
     mov ds, ax
     mov es, ax
     jmp 0x0000:0x7C00
+.copy_bad:
+    mov si, msg_dbg_marker_bad
+    call print
+    jmp halt
 
 ; ---------------------------------------------------------------------------
 ; calc_geom: fill g_heads/g_spt/g_cyls for drive DL (uses CFG media)
@@ -922,6 +940,11 @@ msg_dot:     db '.', 0
 msg_loaded:  db ' RAM-OK ', 0
 msg_elt:     db 'ELT-OK ', 0
 msg_handoff: db 'HANDOFF', 13, 10, 0
+msg_dbg_chain: db ' IMG=', 0
+msg_dbg_ram: db ' BASE=', 0
+msg_dbg_copied: db ' COPY=', 0
+msg_dbg_marker_ok: db ' MARKER-OK', 0
+msg_dbg_marker_bad: db ' MARKER-BAD', 0
 msg_ecfg:    db 'E:cfg', 0
 msg_eram:    db 'E:ram', 0
 msg_eread:   db 'E:read', 0
