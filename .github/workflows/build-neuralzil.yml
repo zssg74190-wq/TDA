@@ -133,6 +133,7 @@ jobs:
         run: |
           set -euo pipefail
           gh release create neutralzil-0.1.0 NeutralZil.iso SHA256SUMS.txt \
+            --repo zssg74190-wq/TDA \
             --title "NeutralZil 0.1.0" \
             --notes "NeutralZil bootable ISO based on ZealOS with NeuralZil sources integrated. BIOS/UEFI boot entries preserved. Emulator testing intentionally omitted."
       - name: Upload NeutralZil ISO and reports
