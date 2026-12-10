@@ -159,7 +159,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/zealos-bootstrap.raw
-          key: zeal-bootstrap-${{ hashFiles('zeal/build/AUTO.ISO') }}
+          key: zeal-bootstrap-15c29eb0c8d1b121ca15d1eca483342b0a2fbffe-${{ hashFiles('zeal/build/AUTO.ISO') }}
 
       - name: Upload QEMU build diagnostics
         if: always()
