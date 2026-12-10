@@ -137,6 +137,34 @@ jobs:
           test -d project/repo/NeuralZeal/src
           mkdir -p zeal/src/Home/NeuralZil
           cp -a project/repo/NeuralZeal/src/. zeal/src/Home/NeuralZil/
+          # Register NeuralZil as part of the normal user startup. Load definitions
+          # only; hardware initialization and demo execution remain explicit.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("zeal/src/HomeSys.ZC")
+          s = p.read_text()
+          marker = "// NEURALZIL_STARTUP_INTEGRATION"
+          assert marker not in s, "NeuralZil startup already patched"
+          s += '''
+          // NEURALZIL_STARTUP_INTEGRATION
+          try
+          {
+            if (FileFind("::/Home/NeuralZil/NeuralStart.HC"))
+            {
+              Cd("::/Home/NeuralZil");;
+              Load("NeuralStart.HC");
+              Cd("::/");
+              "\\nNeuralZil modules loaded. Run NeuralInit(); to initialize.\\n";
+            }
+          }
+          catch
+          {
+            Cd("::/");
+            "\\nNeuralZil module load failed; inspect Debug.\\n";
+          }
+          '''
+          p.write_text(s)
+          PY
           # Apply exact-source, assertion-checked ZealOS USB RAM-image integration.
           python3 project/repo/NeuralZeal/build/apply_zealos_usb_patch.py zeal
           cat > zeal/src/Home/NeuralZil/Run.ZC <<'EOF'
@@ -210,10 +238,10 @@ jobs:
           old = ' $QEMU_HEADLESS || true'
           assert s.count(old) == 2, f"expected 2 QEMU launch tails, got {s.count(old)}"
           s = s.replace(old, ' $QEMU_HEADLESS || { rc=$?; if [ "$rc" -eq 124 ]; then echo "ERROR: QEMU stage timed out"; exit "$rc"; fi; }')
-          create = '"$QEMU_BIN_PATH/qemu-img" create -f raw "$TMPDISK" 1024M\\n'
-          boot = '"$QEMU_BIN_PATH/qemu-system-x86_64" -machine q35 $KVM -drive format=raw,file="$TMPDISK" -m 1G -rtc base=localtime -smp 4 -cdrom AUTO.ISO -device isa-debug-exit $QEMU_HEADLESS || true\\n'
+          create = '"$QEMU_BIN_PATH/qemu-img" create -f raw "$TMPDISK" 1024M\n'
+          boot = '"$QEMU_BIN_PATH/qemu-system-x86_64" -machine q35 $KVM -drive format=raw,file="$TMPDISK" -m 1G -rtc base=localtime -smp 4 -cdrom AUTO.ISO -device isa-debug-exit $QEMU_HEADLESS || true\n'
           assert s.count(create + boot) == 1, "bootstrap sequence changed"
-          cached = create + 'if [ -s "$BOOTSTRAP_CACHE" ]; then\\n\\tcp "$BOOTSTRAP_CACHE" "$TMPDISK"\\n\\techo "Using cached clean ZealOS bootstrap disk"\\nelse\\n' + boot + 'cp "$TMPDISK" "$BOOTSTRAP_CACHE"\\necho "Saved clean ZealOS bootstrap disk cache"\\nfi\\n'
+          cached = create + 'if [ -s "$BOOTSTRAP_CACHE" ]; then\n\tcp "$BOOTSTRAP_CACHE" "$TMPDISK"\n\techo "Using cached clean ZealOS bootstrap disk"\nelse\n' + boot + 'cp "$TMPDISK" "$BOOTSTRAP_CACHE"\necho "Saved clean ZealOS bootstrap disk cache"\nfi\n'
           s = s.replace(create + boot, cached)
           p.write_text(s)
           PY
@@ -269,6 +297,31 @@ jobs:
             cat qemu-debug.log
             exit 1
           fi
+          OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f \\( -name 'OVMF_CODE_4M.fd' -o -name 'OVMF_CODE.fd' \\) -print -quit)"
+          OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f \\( -name 'OVMF_VARS_4M.fd' -o -name 'OVMF_VARS.fd' \\) -print -quit)"
+          test -n "$OVMF_CODE" && test -n "$OVMF_VARS"
+          cp "$OVMF_VARS" "$RUNNER_TEMP/OVMF_VARS.fd"
+          set +e
+          timeout 75s qemu-system-x86_64 \\
+            -machine q35 -m 1024 -smp 2 \\
+            -drive if=pflash,format=raw,readonly=on,file="$OVMF_CODE" \\
+            -drive if=pflash,format=raw,file="$RUNNER_TEMP/OVMF_VARS.fd" \\
+            -cdrom NeuralZil-Hybrid-BIOS-UEFI.iso -boot d \\
+            -display none -serial file:qemu-uefi-serial.log \\
+            -monitor none -no-reboot -no-shutdown \\
+            -d guest_errors,cpu_reset -D qemu-uefi-debug.log
+          UEFI_STATUS=$?
+          set -e
+          if [ "$UEFI_STATUS" -ne 0 ] && [ "$UEFI_STATUS" -ne 124 ]; then
+            echo "UEFI QEMU exited unexpectedly: $UEFI_STATUS"
+            cat qemu-uefi-debug.log || true
+            exit "$UEFI_STATUS"
+          fi
+          if grep -Eqi 'triple fault|guest panicked|fatal' qemu-uefi-debug.log; then
+            echo "UEFI QEMU reported a guest fatal error"
+            cat qemu-uefi-debug.log
+            exit 1
+          fi
           sha256sum NeuralZil-Legacy-BIOS.iso NeuralZil-Hybrid-BIOS-UEFI.iso > SHA256SUMS.txt
           ls -lh NeuralZil-*.iso SHA256SUMS.txt
 
@@ -283,5 +336,7 @@ jobs:
             zeal/build/*-iso-report.txt
             zeal/build/qemu-serial.log
             zeal/build/qemu-debug.log
+            zeal/build/qemu-uefi-serial.log
+            zeal/build/qemu-uefi-debug.log
           if-no-files-found: error
           retention-days: 30
