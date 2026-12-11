@@ -45,6 +45,8 @@ jobs:
           test -d project/repo/NeuralZeal/src
           mkdir -p stage/Home
           cp -a project/repo/NeuralZeal/src stage/Home/NeuralZil
+          mkdir -p stage/Home/NeuralZil/Desktop
+          cp project/repo/NeuralZeal/src/Desktop/NeutralDesktop.HC stage/Home/NeuralZil/Desktop/NeutralDesktop.HC
           cat > stage/Home/NeuralZil/Run.ZC <<'EOF'
           // NeuralZil launcher. Load definitions without starting hardware tests.
           Cd(__DIR__);;
@@ -74,6 +76,26 @@ jobs:
           ], check=True)
           s = p.read_text()
           p.chmod(0o644)  # xorriso restores ISO ownership/mode; make extracted file writable
+          old = '''U0 UserStartUp()
+          {//Run each time a user a spawned
+          \tDocTermNew;
+          \tType("::/Doc/Start.DD");
+          \tLBts(&Fs->display_flags, DISPLAYf_SHOW);
+          \tWinToTop;
+          \tWinZBufUpdate;
+          \tDir;
+          }'''
+          new = '''Load("::/Home/NeuralZil/Desktop/NeutralDesktop.HC");
+          U0 UserStartUp()
+          {
+            NeutralDesktopStart;
+            LBts(&Fs->display_flags, DISPLAYf_SHOW);
+            WinToTop;
+            WinZBufUpdate;
+          }'''
+          if old not in s:
+              raise SystemExit("Could not locate stock UserStartUp; refusing unsafe startup patch")
+          s = s.replace(old, new, 1)
           marker = "// NEUTRALZIL_STARTUP"
           assert marker not in s, "startup marker already exists"
           s += '''
