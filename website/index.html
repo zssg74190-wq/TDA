@@ -153,6 +153,64 @@ body:after{
 @keyframes crtJitter{0%,100%{transform:translateX(0)}25%{transform:translateX(1px)}50%{transform:translateX(-1px)}75%{transform:translateX(2px)}}
 @keyframes crtRoll{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
 
+
+/* CLEAN CRT PASS — keep only the trembling monitor interference */
+body:before{
+  opacity:.42;
+  mix-blend-mode:normal;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,#d8d5df38 2.5px,#00000030 3px,transparent 4px);
+  animation:screenTremor .11s steps(2,end) infinite;
+}
+body:after{
+  opacity:.22;
+  box-shadow:inset 0 0 95px #000;
+  background:transparent;
+  animation:none;
+}
+.noise{opacity:.045;animation:noise .11s steps(2) infinite}
+.art{filter:brightness(.72) contrast(1.04) saturate(.48) grayscale(.18);animation:artTremor 2.7s steps(1,end) infinite}
+.art:after{background:linear-gradient(90deg,#03030755,transparent 20%,transparent 80%,#03030755),linear-gradient(0deg,#03030766,transparent 28%,transparent 78%,#03030744)}
+.tint,.grid,.flashburst,.ring,.glitch,.cross,.chaos-word,.fragment,.vertical{display:none!important}
+.hero:before{
+  content:"";position:absolute;inset:0;z-index:40;pointer-events:none;opacity:.55;
+  background:linear-gradient(0deg,transparent 0 18%,#ffffff00 18.5%,#ffffff35 19%,#00000066 20%,transparent 21% 62%,#ffffff00 62.5%,#ffffff30 63%,#00000055 64%,transparent 65%);
+  animation:tearDrift 4.3s steps(1,end) infinite;
+}
+.hero:after{
+  content:"";position:absolute;inset:0;z-index:39;pointer-events:none;opacity:.18;
+  background:repeating-linear-gradient(0deg,transparent 0 5px,#00000024 6px,transparent 7px);
+  animation:screenTremor .17s steps(2,end) infinite;
+}
+.title{color:#bdb9c3;text-shadow:none;filter:none;animation:none}
+.tag,.maincopy>div:first-child{color:#aaa6b0;text-shadow:none}
+.cta{color:#c0bbc6;border-color:#77727d;box-shadow:none;background:#08080dcc}
+.panel{filter:grayscale(.55) brightness(.68);border:1px solid #77717c;box-shadow:0 1px 4px #000;animation:none}
+.ph{background:#24222a;color:#c0bbc6;text-shadow:none}
+.ph b,.pb,.leftnav,.leftnav a,.brand em{ text-shadow:none }
+.leftnav a:hover,.leftnav a.active{background:#29262d;border-color:#aaa;color:#ddd}
+@keyframes screenTremor{
+  0%,100%{transform:translate(0,0);opacity:.38}
+  20%{transform:translate(-1px,0);opacity:.48}
+  40%{transform:translate(1px,0);opacity:.34}
+  60%{transform:translate(0,1px);opacity:.52}
+  80%{transform:translate(-1px,-1px);opacity:.4}
+}
+@keyframes artTremor{
+  0%,91%,100%{transform:scale(1.02) translate(0,0)}
+  92%{transform:scale(1.025) translate(-3px,0)}
+  93%{transform:scale(1.02) translate(2px,1px)}
+  94%{transform:scale(1.02) translate(-1px,-1px)}
+}
+@keyframes tearDrift{
+  0%,72%,100%{transform:translateY(0);opacity:.12}
+  73%{transform:translateY(-7px);opacity:.72}
+  74%{transform:translateY(4px);opacity:.35}
+  75%{transform:translateY(0);opacity:.18}
+  88%{transform:translateY(0);opacity:.12}
+  89%{transform:translateY(3px);opacity:.62}
+  90%{transform:translateY(0);opacity:.16}
+}
+
 </style></head><body><div class="noise"></div><header><span>NEUTRALZIL OS — THE LAST SYSTEM YOU'LL NEED.</span><span id="clock">00:00:00</span><span>□ ▣ ×</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="flashburst"></div><div class="tint"></div><div class="grid"></div>
 <aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><small>DIRECTORY</small><nav><a class="active" href="#home">› Home</a><a href="#system">› System</a><a href="#core">› Neural Core</a><a href="#download">› Download</a><a href="#docs">› Documentation</a><a href="#roadmap">› Roadmap</a><a href="#community">› Community</a></nav></aside>
 <div class="glitch gl1"></div><div class="glitch gl2"></div><div class="glitch gl3"></div><div class="glitch gl4"></div><span class="cross x1">✝</span><span class="cross x2">✛</span><span class="vertical">SYSTEM BREACH // REALITY DESYNC // SIGNAL LOST</span><span class="vertical v2">DO NOT LOOK AWAY // IT SEES YOU</span>
