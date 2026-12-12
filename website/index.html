@@ -1,4 +1,12 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050509"><title>NEUTRALZIL — SYSTEM 001</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050509"><title>NeutralZil — Experimental Operating System</title><meta name="description" content="NeutralZil is an experimental operating system project based on ZealOS. System notes, releases and development status.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://zssg74190-wq.github.io/TDA/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NeutralZil — Experimental Operating System">
+<meta property="og:description" content="An experimental operating system project based on ZealOS.">
+<meta property="og:url" content="https://zssg74190-wq.github.io/TDA/">
+<meta name="twitter:card" content="summary">
+<style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Special+Elite&display=swap');
 :root{--g:#a8ff00;--p:#c000ff;--c:#55f5ff;--w:#f5efff;--m:#a69eb5;--mono:'IBM Plex Mono',monospace}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#050509;color:var(--w);font-family:var(--mono);overflow-x:hidden;cursor:crosshair}
 body:before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,#fff2 3px,transparent 4px);mix-blend-mode:screen;opacity:.5}body:after{content:"";position:fixed;inset:0;z-index:89;pointer-events:none;box-shadow:inset 0 0 130px #000;background:linear-gradient(90deg,#a0f0 0 1px,transparent 1px 100%);opacity:.55}.noise{position:fixed;inset:0;z-index:88;pointer-events:none;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:noise .15s steps(2) infinite}
@@ -469,6 +477,27 @@ footer{padding:18px 5vw;background:#101110;border-top:1px solid #454640;color:#8
 .log-head,.log-foot{background:#292a27;font:11px var(--mono)}.log-stream{font:12px/1.7 var(--mono)}
 @media(max-width:900px){.leftnav{width:100%;height:auto;bottom:auto;display:flex;align-items:center;gap:15px;padding:8px 12px}.brand{margin:0}.leftnav nav{display:flex;margin:0;overflow:auto}.leftnav a{white-space:nowrap;padding:7px}.maincopy{left:0;top:58%;padding:22px}.console-section{grid-template-columns:38px minmax(0,1fr);padding:28px 18px}.release-row{grid-template-columns:1fr auto;gap:8px}.release-row a{grid-column:2}}
 @media(max-width:560px){.hero{min-height:700px}.title{font-size:46px}.leftnav nav a{font-size:10px}.release-row{font-size:10px}.art{background-position:center}}
+
+/* MONOCHROME STORM / Y2K signal instability */
+:root{--g:#aaa9a2;--p:#77766f;--c:#b9b8b0;--w:#d0cfc8;--m:#88877f}
+body{background:#080909;color:#c8c7c0}
+body:before{opacity:.32!important;mix-blend-mode:normal!important;background:repeating-linear-gradient(0deg,transparent 0 1px,#e2e0d52b 2px,transparent 3px),repeating-linear-gradient(90deg,transparent 0 7px,#c5c3b51c 8px,transparent 9px)!important;animation:stormScan .075s steps(2,end) infinite!important}
+body:after{opacity:.42!important;box-shadow:inset 0 0 170px #000!important}
+.noise{opacity:.34!important;mix-blend-mode:screen!important;animation:stormNoiseFlicker .075s steps(2,end) infinite!important}
+.storm-overlay{opacity:.78!important;mix-blend-mode:screen!important;filter:contrast(1.55) brightness(1.2)}
+.art{filter:url(#vga16) grayscale(1) brightness(.19) contrast(1.75)!important;animation:stormImage 3.4s steps(1,end) infinite!important}
+.art:after{background:linear-gradient(90deg,#030404d9,transparent 43%,#03040455 70%,#030404bb),linear-gradient(0deg,#030404 0%,transparent 53%,#03040466)!important}
+.tint{display:none!important}
+.grid{opacity:.12!important;background-image:linear-gradient(#aaa9a21a 1px,transparent 1px),linear-gradient(90deg,#aaa9a21a 1px,transparent 1px)!important}
+.hero:before{opacity:.58!important;filter:blur(22px);animation:stormClouds 5.5s ease-in-out infinite alternate!important}
+.hero:after{opacity:.4!important;animation:stormBreak 3.1s steps(1,end) infinite!important}
+.title{color:#c9c8c0!important;text-shadow:1px 0 #777, -1px 0 #eee!important}
+.cta{color:#ccc!important}
+@keyframes stormNoiseFlicker{0%,100%{opacity:.24}17%{opacity:.42}33%{opacity:.28}51%{opacity:.53}69%{opacity:.31}83%{opacity:.47}}
+@keyframes stormScan{0%,100%{transform:translate(0,0)}20%{transform:translate(-2px,1px)}40%{transform:translate(1px,-1px)}60%{transform:translate(2px,0)}80%{transform:translate(-1px,-1px)}}
+@keyframes stormClouds{0%{transform:translate(-4%,2%) scale(1);opacity:.28}35%{transform:translate(3%,-3%) scale(1.12);opacity:.68}70%{transform:translate(-2%,3%) scale(1.08);opacity:.42}100%{transform:translate(4%,-1%) scale(1.16);opacity:.72}}
+@keyframes stormBreak{0%,48%,100%{transform:translateX(0);opacity:.2}49%{transform:translateX(-18px);opacity:.62}50%{transform:translateX(11px);opacity:.38}51%{transform:translateX(-4px);opacity:.55}52%{transform:translateX(0);opacity:.24}77%{transform:translateX(0);opacity:.18}78%{transform:translateX(22px);opacity:.72}79%{transform:translateX(-9px);opacity:.32}80%{transform:translateX(0);opacity:.26}}
+@keyframes stormImage{0%,82%,100%{transform:scale(1.07) translate(0,0)}83%{transform:scale(1.1) translate(-9px,2px);filter:grayscale(1) brightness(.13) contrast(2.1)}84%{transform:scale(1.07) translate(5px,-2px)}85%{transform:scale(1.07) translate(0,0)}93%{transform:scale(1.07) translate(0,0)}94%{transform:scale(1.09) translate(4px,1px)}95%{transform:scale(1.07)}}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute"><filter id="vga16" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0.05 0.42"/><feFuncG type="discrete" tableValues="0.06 0.38"/><feFuncB type="discrete" tableValues="0.07 0.22 0.42 0.62"/></feComponentTransfer></filter></svg><div class="noise"></div><svg class="storm-overlay" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><filter id="stormNoise"><feTurbulence type="fractalNoise" baseFrequency=".012 .075" numOctaves="3" seed="17" stitchTiles="stitch"><animate attributeName="baseFrequency" dur="19s" values=".008 .05;.018 .11;.006 .035;.014 .09;.008 .05" repeatCount="indefinite"/></feTurbulence><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncG type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncB type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncA type="table" tableValues="0 .48"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#stormNoise)"/></svg><header><span>REMOTE SESSION 04</span><span id="clock">00:00:00</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="flashburst"></div><div class="tint"></div><div class="grid"></div>
 <aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><nav><a class="active" href="#home">Home</a><a href="#status">Session</a><a href="#nodes">Nodes</a><a href="#download">Releases</a><a href="#manual">Manual</a></nav></aside>
 
