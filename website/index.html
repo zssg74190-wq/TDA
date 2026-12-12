@@ -211,6 +211,59 @@ body:after{
   90%{transform:translateY(0);opacity:.16}
 }
 
+
+/* UNCANNY VALLEY — no neon, no cyberpunk glow; quiet, almost-human unease */
+:root{--g:#a7a58b;--p:#77717d;--c:#849294;--w:#d0ccd0;--m:#89858d}
+body{background:#08090a;color:#c5c1c5;cursor:default}
+body:before{opacity:.12;mix-blend-mode:normal;background:repeating-linear-gradient(0deg,transparent 0 3px,#d8d5d018 4px,transparent 5px);animation:none}
+body:after{opacity:.34;box-shadow:inset 0 0 170px #000;background:radial-gradient(ellipse at 50% 42%,transparent 30%,#0009 100%);animation:none}
+.noise{opacity:.055;animation:noise .32s steps(2) infinite}
+.hero{background:#090a0b}
+.art{filter:grayscale(.72) sepia(.12) hue-rotate(18deg) saturate(.42) brightness(.72) contrast(1.13);animation:uncannyBreath 13s ease-in-out infinite}
+.art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05060799 0%,transparent 30%,transparent 72%,#05060777 100%),linear-gradient(0deg,#050607bb 0%,transparent 34%,#05060755 100%);mix-blend-mode:multiply}
+.tint{opacity:.09;filter:grayscale(1)}
+.grid{opacity:.045;background-size:48px 48px}
+.flashburst,.glitch,.cross,.chaos-word,.fragment,.vertical,.ring{display:none!important}
+.hero:before{content:"";position:absolute;inset:0;z-index:38;pointer-events:none;opacity:.12;background:linear-gradient(90deg,transparent 0 49.8%,#d4d0d322 50%,transparent 50.2%);animation:none}
+.hero:after{content:"";position:absolute;inset:0;z-index:37;pointer-events:none;opacity:.12;background:radial-gradient(ellipse at 51% 42%,transparent 0 26%,#0008 85%);animation:none}
+.panel{background:#090a0bdc;border:1px solid #77757a66;box-shadow:0 4px 18px #0009;filter:grayscale(.72) brightness(.72);backdrop-filter:blur(1px);animation:uncannyPanel 19s ease-in-out infinite}
+.ph{background:linear-gradient(90deg,#39353b,#202226 70%,#343638);color:#c7c2c6;text-shadow:none}
+.ph b,.pb,.panel span{color:#b7b1b7!important;text-shadow:none}
+.eye{color:#c7c3c6!important;text-shadow:none;filter:grayscale(1)}
+.leftnav{background:linear-gradient(90deg,#090a0bd9,#090a0b88);border-color:#77736c55}
+.leftnav a{color:#9c989c;text-shadow:none}
+.leftnav a.active,.leftnav a:hover{background:#292a29;border-left-color:#a7a58b;color:#e0dcdf}
+.brand em{color:#a7a58b;text-shadow:none}
+.maincopy{filter:none}
+.maincopy>div:first-child{color:#aaa794!important;text-shadow:none}
+.title{color:#d1cdd0;text-shadow:1px 1px 0 #343136,-1px 0 #9b969b33;filter:none;animation:uncannyTitle 11s steps(1,end) infinite}
+.tag{color:#aaa5ab;text-shadow:none}
+.tag b{color:#b3ae9e;text-shadow:none}
+.cta{color:#c6c1c5;background:#111214;border:1px solid #777477;box-shadow:0 2px 12px #0009;text-shadow:none}
+.cta:hover{background:#242426;box-shadow:0 2px 14px #000}
+.lower{background:linear-gradient(180deg,#0b0c0d,#08090a);box-shadow:inset 0 1px #77736b33}
+.lower h2{color:#cbc6c9;text-shadow:none}
+.lower>div:first-child,.tile b{color:#a7a58b!important;text-shadow:none}
+.tile{background:#0d0e0f;border-color:#5f5c5b;box-shadow:0 5px 16px #0008}
+.tile h3,.lower p,footer{color:#aaa5aa;text-shadow:none}
+.lower a{color:#b5b19e;text-shadow:none}
+@keyframes uncannyBreath{
+  0%,100%{transform:scale(1.015) translate3d(0,0,0);filter:grayscale(.72) sepia(.12) hue-rotate(18deg) saturate(.42) brightness(.72) contrast(1.13)}
+  46%{transform:scale(1.025) translate3d(-1px,0,0);filter:grayscale(.76) sepia(.16) hue-rotate(18deg) saturate(.38) brightness(.69) contrast(1.16)}
+  49%{transform:scale(1.025) translate3d(1px,0,0);filter:grayscale(.7) sepia(.1) hue-rotate(18deg) saturate(.45) brightness(.74) contrast(1.12)}
+}
+@keyframes uncannyPanel{
+  0%,96%,100%{transform:translate(0,0)}
+  97%{transform:translate(1px,0)}
+  98%{transform:translate(-1px,0)}
+}
+@keyframes uncannyTitle{
+  0%,94%,100%{transform:translateX(0);opacity:1}
+  95%{transform:translateX(.5px);opacity:.92}
+  96%{transform:translateX(-.5px);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.art,.panel,.title{animation:none}}
+
 </style></head><body><div class="noise"></div><header><span>NEUTRALZIL OS — THE LAST SYSTEM YOU'LL NEED.</span><span id="clock">00:00:00</span><span>□ ▣ ×</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="flashburst"></div><div class="tint"></div><div class="grid"></div>
 <aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><small>DIRECTORY</small><nav><a class="active" href="#home">› Home</a><a href="#system">› System</a><a href="#core">› Neural Core</a><a href="#download">› Download</a><a href="#docs">› Documentation</a><a href="#roadmap">› Roadmap</a><a href="#community">› Community</a></nav></aside>
 <div class="glitch gl1"></div><div class="glitch gl2"></div><div class="glitch gl3"></div><div class="glitch gl4"></div><span class="cross x1">✝</span><span class="cross x2">✛</span><span class="vertical">SYSTEM BREACH // REALITY DESYNC // SIGNAL LOST</span><span class="vertical v2">DO NOT LOOK AWAY // IT SEES YOU</span>
