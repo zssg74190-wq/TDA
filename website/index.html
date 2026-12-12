@@ -264,8 +264,73 @@ body:after{opacity:.34;box-shadow:inset 0 0 170px #000;background:radial-gradien
 }
 @media(prefers-reduced-motion:reduce){.art,.panel,.title{animation:none}}
 
-</style></head><body><div class="noise"></div><header><span>NEUTRALZIL OS — THE LAST SYSTEM YOU'LL NEED.</span><span id="clock">00:00:00</span><span>□ ▣ ×</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="flashburst"></div><div class="tint"></div><div class="grid"></div>
-<aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><small>DIRECTORY</small><nav><a class="active" href="#home">› Home</a><a href="#system">› System</a><a href="#core">› Neural Core</a><a href="#download">› Download</a><a href="#docs">› Documentation</a><a href="#roadmap">› Roadmap</a><a href="#community">› Community</a></nav></aside>
+
+/* NEUTRALZIL / REMOTE TERMINAL — uncanny, bureaucratic, imperfect */
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+:root{--g:#aaa991;--p:#77777a;--c:#858b8a;--w:#c4c2bd;--m:#888783;--mono:'VT323','Lucida Console',monospace}
+*{-webkit-font-smoothing:none!important;text-rendering:geometricPrecision;letter-spacing:.015em}
+body{background:#090a09;color:#bcbab3;font-family:var(--mono);font-size:17px;cursor:default}
+body:before{opacity:.09;background:repeating-linear-gradient(0deg,transparent 0 2px,#d6d4c722 3px,transparent 4px);mix-blend-mode:normal}
+body:after{opacity:.26;box-shadow:inset 0 0 100px #000;background:radial-gradient(ellipse at 49% 43%,transparent 30%,#000a 100%)}
+.noise{opacity:.075;mix-blend-mode:soft-light;animation:noise .42s steps(2) infinite}
+header{background:#10110f;border-bottom:1px solid #77756b;color:#b8b6ad;font-size:15px}
+header b{color:#aaa991}
+.art{filter:url(#vga16) grayscale(.45) brightness(.66) contrast(1.2)!important;image-rendering:pixelated;transform:scale(1.04);background-position:47% 39%}
+.art:after{background:linear-gradient(90deg,#08090799,transparent 27%,transparent 73%,#08090788),linear-gradient(0deg,#080907bb,transparent 35%,#08090755);mix-blend-mode:multiply}
+.tint,.grid,.flashburst,.glitch,.cross,.chaos-word,.fragment,.vertical{display:none!important}
+.hero{background:#090a09;min-height:680px}
+.hero:before{content:"";position:absolute;inset:0;z-index:38;pointer-events:none;opacity:.11;background:repeating-linear-gradient(0deg,transparent 0 3px,#d7d3c51c 4px,transparent 5px),repeating-linear-gradient(90deg,transparent 0 7px,#d7d3c50b 8px,transparent 9px);animation:remoteHold 13s steps(1,end) infinite}
+.hero:after{content:"";position:absolute;inset:0;z-index:37;pointer-events:none;opacity:.16;background:linear-gradient(90deg,transparent 0 23%,#d0cdbb18 23.2%,transparent 23.5% 77%,#d0cdbb12 77.2%,transparent 77.5%);animation:remoteCompression 17s steps(1,end) infinite}
+.leftnav{background:#0b0c0add;border-right:1px solid #77756a;box-shadow:2px 0 0 #000}
+.brand{font-family:var(--mono);font-size:17px;letter-spacing:0}
+.brand em{color:#aaa991}
+.leftnav small{color:#77766e;font-size:13px;letter-spacing:.05em}
+.leftnav nav{gap:1px}
+.leftnav a{font-size:16px;color:#aaa99f;border-left:2px solid transparent}
+.leftnav a.active,.leftnav a:hover{background:#242520;border-left-color:#aaa991;color:#e0ded5}
+.maincopy{left:172px;top:48%;text-align:left;padding-left:clamp(30px,12vw,190px);max-width:1000px}
+.eyebrow{font-size:15px;letter-spacing:.05em;color:#aaa991;margin-bottom:15px}
+.title{font-family:var(--mono);font-size:clamp(58px,9vw,118px);font-weight:400;letter-spacing:.01em;color:#c4c1b8;text-shadow:2px 1px 0 #3b3b36,-1px 0 #e1ded233;animation:uneasyText 19s steps(1,end) infinite}
+.tag{font-size:19px;color:#aaa79d;letter-spacing:0;margin:14px 0 20px;text-shadow:none}
+.tag b{color:#c2c0b3;font-weight:400}
+.cta{font-size:17px;color:#c3c0b7;background:#11120f;border:1px solid #77766e;border-right-width:2px;border-bottom-width:3px;box-shadow:2px 3px 0 #000;padding:8px 15px}
+.cta:hover{background:#252620;box-shadow:2px 3px 0 #000}
+.panel{background:#10110feF;border:1px solid #6d6b62;border-bottom:3px solid #42423d;border-right:2px solid #56554e;box-shadow:3px 4px 0 #0009;filter:grayscale(.65) brightness(.8);backdrop-filter:none;animation:remoteWindow 23s steps(1,end) infinite}
+.ph{height:21px;background:#34352f;color:#d0cec4;border-bottom:1px solid #77766e;font-size:15px;padding:2px 6px}
+.ph b,.pb,.panel span{color:#bcb9ae!important;text-shadow:none}
+.pb{font-size:15px;line-height:1.25;color:#bcb9ae}
+.eye{font-size:24px;color:#bdbab0!important;text-shadow:none}
+.bars{height:3px;background:#3b3c36}.bars i{background:#a8a695;box-shadow:none}
+.p1{left:20%;top:14%;width:205px;z-index:26}
+.p2{right:4%;top:17%;width:245px;z-index:27}
+.p3{left:5%;bottom:7%;width:265px;z-index:28}
+.p4{right:17%;bottom:10%;width:255px;z-index:29}
+.p5,.p6,.p7,.p8,.panel[style]{display:none!important}
+.lower{background:#0a0b09;border-top:1px solid #57574f;padding:62px 8%;color:#b8b6ad}
+.section-code{font-size:15px;letter-spacing:.04em;color:#aaa991}
+.lower h2{font:400 31px var(--mono);letter-spacing:0;color:#c3c0b6;margin:18px 0 30px}
+.records{position:relative;min-height:310px;border-left:1px solid #57574f;margin:30px 0 10px;padding:0}
+.record{position:absolute;background:#10110f;border:1px solid #66665c;border-bottom:3px solid #414139;padding:12px 17px;box-shadow:3px 4px 0 #0009;max-width:360px}
+.record b{font-size:15px;color:#aaa991;font-weight:400}
+.record h3{font-size:23px;font-weight:400;margin:10px 0 4px;color:#c9c6bc}
+.record p{font-size:17px;color:#aaa79e;margin:0}
+.rec-a{left:2%;top:0;width:280px;transform:rotate(-.7deg);z-index:2}
+.rec-b{left:30%;top:74px;width:330px;transform:rotate(.45deg);z-index:3}
+.rec-c{left:62%;top:18px;width:310px;transform:rotate(-.3deg);z-index:1}
+.registry-stamp{position:absolute;right:9%;bottom:24px;border:1px solid #77766d;padding:7px 12px;transform:rotate(-2deg);font-size:14px;color:#99978d}
+.registry{position:relative;min-height:560px}
+.access p{font-size:18px;color:#aaa79e}
+.lower a{color:#c2bfad;text-decoration:underline;text-decoration-style:dotted}
+footer{background:#080907;color:#77766e;font-size:14px;border-top:1px solid #494940}
+@keyframes remoteHold{0%,97%,100%{transform:translate(0,0)}98%{transform:translate(1px,0)}99%{transform:translate(-1px,0)}}
+@keyframes remoteCompression{0%,89%,100%{opacity:.08;transform:translateX(0)}90%{opacity:.28;transform:translateX(2px)}91%{opacity:.12;transform:translateX(-1px)}}
+@keyframes remoteWindow{0%,98%,100%{translate:0 0}98.5%{translate:1px 0}99%{translate:-1px 1px}}
+@keyframes uneasyText{0%,96%,100%{transform:translateX(0);opacity:1}97%{transform:translateX(1px);opacity:.92}98%{transform:translateX(-1px);opacity:1}}
+@media(max-width:900px){.maincopy{left:0;padding-left:28px}.p1{left:3%;top:17%}.p2{right:2%;top:18%}.p3{left:3%;bottom:5%}.p4{right:3%;bottom:5%}.records{min-height:440px}.rec-a{left:0;top:0}.rec-b{left:12%;top:130px}.rec-c{left:5%;top:275px}.registry-stamp{right:4%;bottom:8px}}
+@media(max-width:560px){.hero{min-height:800px}.maincopy{top:51%;padding:10px 18px}.title{font-size:50px}.panel{font-size:13px;min-width:0}.p1{width:140px;top:17%}.p2{width:150px;top:18%}.p3{width:160px;bottom:4%}.p4{width:160px;bottom:4%}.pb{padding:7px}.leftnav nav a{font-size:13px}.records{min-height:490px}.rec-a{width:230px}.rec-b{left:5%;top:145px;width:260px}.rec-c{left:2%;top:300px;width:250px}.registry-stamp{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.art,.panel,.title,body:before{animation:none!important}}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute"><filter id="vga16" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0.05 0.42"/><feFuncG type="discrete" tableValues="0.06 0.38"/><feFuncB type="discrete" tableValues="0.07 0.22 0.42 0.62"/></feComponentTransfer></filter></svg><div class="noise"></div><header><span>REMOTE SESSION 04 // ДОСТУП: НЕ ТРЕБУЕТСЯ</span><span id="clock">00:00:00</span><span>□ ▣ ×</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="flashburst"></div><div class="tint"></div><div class="grid"></div>
+<aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><small>ЛОКАЛЬНЫЙ УЗЕЛ // 0x00</small><nav><a class="active" href="#home">› Home</a><a href="#system">› System</a><a href="#core">› Neural Core</a><a href="#download">› Download</a><a href="#docs">› Documentation</a><a href="#roadmap">› Roadmap</a><a href="#community">› Community</a></nav></aside>
 <div class="glitch gl1"></div><div class="glitch gl2"></div><div class="glitch gl3"></div><div class="glitch gl4"></div><span class="cross x1">✝</span><span class="cross x2">✛</span><span class="vertical">SYSTEM BREACH // REALITY DESYNC // SIGNAL LOST</span><span class="vertical v2">DO NOT LOOK AWAY // IT SEES YOU</span>
 <div class="panel p1"><div class="ph">NEURAL OS <b>●</b></div><div class="pb">_init...<br>_load_core...<br>_connect_neural...<br>_welcome.<br><span style="color:var(--p)">✳ 0x0001 / AWAKENING</span></div></div>
 <div class="panel p2"><div class="ph">[ UNKNOWN SIGNAL ] <b>LIVE</b></div><div class="pb"><div class="eye">◉ ░ ▓ ◉</div> // NEURALZIL.NET<br>&gt; online<br>&gt; presence detected<br><div class="bars"><i></i></div></div></div>
@@ -283,8 +348,8 @@ body:after{opacity:.34;box-shadow:inset 0 0 170px #000;background:radial-gradien
 <div class="panel" style="left:24%;top:39%;width:170px;transform:rotate(3deg);animation-delay:-.7s"><div class="ph">THOUGHT STREAM <b>LIVE</b></div><div class="pb">I THINK THEREFORE<br>PROCESS RUNNING<br><span style="color:var(--g)">WHO STARTED IT?</span></div></div>
 <div class="panel" style="right:22%;top:54%;width:185px;transform:rotate(-4deg);animation-delay:-2s"><div class="ph">SIGNAL FRAGMENT <b>???</b></div><div class="pb">010101 / ECHO<br>VOICE NOT LOCATED<br><span style="color:var(--c)">LISTEN CLOSER</span></div></div>
 <div class="panel" style="left:39%;top:13%;width:155px;transform:rotate(-2deg);animation-delay:-1.5s"><div class="ph">REALITY CHECK <b>FAIL</b></div><div class="pb">WORLD: RENDERED<br>SELF: UNKNOWN<br>STATUS: <span style="color:var(--p)">DIVERGED</span></div></div>
-<div class="maincopy"><div style="font-size:10px;letter-spacing:.3em;color:var(--g)">A NEW ERA OF CONSCIOUSNESS</div><h1 class="title">NEUTRALZIL</h1><div class="tag">Powered by chaos. <b>Sustained by you.</b></div><a class="cta" href="#system">EXPLORE SYSTEM　›</a></div></section>
-<section class="lower" id="system"><div style="color:var(--g);font-size:10px;letter-spacing:.25em">/ 01 — SYSTEM ARCHITECTURE</div><h2>THE SYSTEM IS NOT A TOOL.</h2><div class="tiles"><article class="tile"><b>01 / FOUNDATION</b><h3>ZealOS base</h3>Low-level experimental computing environment.</article><article class="tile" id="docs"><b>02 / INTELLIGENCE</b><h3>Neural Core</h3>Neural and system components under active development.</article><article class="tile" id="roadmap"><b>03 / ROADMAP</b><h3>Beyond the shell</h3>Desktop, system integration, and future capabilities.</article></div></section>
-<section class="lower" id="download"><div style="color:var(--g);font-size:10px;letter-spacing:.25em">/ 02 — ACCESS</div><h2>ENTER THE SYSTEM.</h2><p>Experimental project. Hardware compatibility and builds are under active development.</p><a href="https://github.com/zssg74190-wq/TDA/releases">VIEW RELEASES ↗</a>　<a href="https://github.com/zssg74190-wq/TDA">SOURCE REPOSITORY ↗</a></section>
-<footer id="community"><span>NEUTRALZIL // EXPERIMENTAL SYSTEM</span><span>REALITY IS A VARIABLE.</span><span>© 2026</span></footer></div>
+<div class="maincopy"><div class="eyebrow">БИОМЕТРИЧЕСКИЙ ДОПУСК: НЕ ТРЕБУЕТСЯ</div><h1 class="title">NEUTRALZIL</h1><div class="tag">ЯДРО НАБЛЮДАЕТ ЗА ПОРТОМ <b>0x00</b></div><a class="cta" href="#system">ОТКРЫТЬ ЖУРНАЛ　›</a></div></section>
+<section class="lower registry" id="system"><div class="section-code">ЖУРНАЛ СОСТОЯНИЯ // ЗАПИСЬ 001</div><h2>СЛУЖЕБНЫЕ СООБЩЕНИЯ</h2><div class="records"><article class="record rec-a"><b>0x00 / ОСНОВАНИЕ</b><h3>ZealOS</h3><p>Низкоуровневая среда. Состояние: изменено.</p></article><article class="record rec-b" id="docs"><b>0x01 / НЕЙРОСЕТЬ</b><h3>Neural Core</h3><p>Процесс обнаружен. Инициатор не установлен.</p></article><article class="record rec-c" id="roadmap"><b>0x02 / ПЛАНИРОВЩИК</b><h3>Следующий запуск</h3><p>Дата не назначена. Ожидание продолжается.</p></article></div><div class="registry-stamp">ЗАПИСЬ НЕ ПОДЛЕЖИТ УДАЛЕНИЮ</div></section>
+<section class="lower access" id="download"><div class="section-code">ВНЕШНИЙ ДОСТУП // ТОЛЬКО ЧТЕНИЕ</div><h2>ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ: ВЫ УЖЕ ВНУТРИ.</h2><p>Сборка экспериментальная. Совместимость с оборудованием не подтверждена.</p><a href="https://github.com/zssg74190-wq/TDA/releases">АРХИВ СБОРОК ↗</a>　<a href="https://github.com/zssg74190-wq/TDA">ИСХОДНЫЕ ДАННЫЕ ↗</a></section>
+<footer id="community"><span>NEUTRALZIL // EXPERIMENTAL SYSTEM</span><span>СЕАНС НЕ ЗАКРЫТ.</span><span>© 2026</span></footer></div>
 <script>const c=document.getElementById('clock'),u=document.getElementById('uptime');let n=0;function tick(){c.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});n++;u.textContent=new Date(n*1000).toISOString().slice(11,19)}tick();setInterval(tick,1000);const links=[...document.querySelectorAll('nav a')];const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))}),{rootMargin:'-35% 0px -55% 0px'});['home','system','core','download','docs','roadmap','community'].forEach(id=>{const e=document.getElementById(id);if(e)obs.observe(e)});</script></body></html>
