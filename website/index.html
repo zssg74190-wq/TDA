@@ -17,6 +17,45 @@ header{height:29px;position:fixed;z-index:100;inset:0 0 auto;background:#050509;
 @media(max-width:900px){.leftnav{width:100%;height:auto;bottom:auto;display:flex;align-items:center;gap:15px;padding:8px 12px}.brand{margin:0}.leftnav small{display:none}.leftnav nav{display:flex;margin:0;overflow:auto}.leftnav a{white-space:nowrap;padding:6px}.maincopy{left:0;top:52%}.p5,.p6,.p7,.p8{display:none}.p1{left:2%;top:15%}.p2{right:2%;top:16%}.p3{left:2%;bottom:4%}.p4{right:2%;bottom:4%}.vertical{display:none}.tiles{grid-template-columns:1fr}}
 @media(max-width:560px){.hero{min-height:800px}.panel{font-size:8px;min-width:0}.p1{width:145px;top:17%}.p2{width:150px;top:18%}.p3{width:160px;bottom:4%}.p4{width:160px;bottom:4%}.pb{padding:7px}.maincopy{top:51%;padding:10px}.title{font-size:48px}.tag{font-size:11px}.leftnav nav a{font-size:9px}.art{background-position:center}.cross{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+
+/* PSYCHOSIS PASS — high-density visual interference */
+.hero{background:#05050a}
+.hero:before{content:"";position:absolute;inset:-15%;z-index:7;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 17px,#b8ff0030 18px,#b8ff0008 19px,transparent 21px),repeating-linear-gradient(90deg,transparent 0 91px,#bd5cff20 92px,transparent 94px);mix-blend-mode:screen;opacity:.8;animation:scanwarp 5s steps(2) infinite}
+.hero:after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;background:linear-gradient(90deg,transparent 0 13%,#c9ff0040 13.2%,transparent 13.8% 67%,#d000ff40 68%,transparent 69%),linear-gradient(0deg,transparent 0 22%,#fff2 22.2%,transparent 22.7% 78%,#9dfbff30 79%,transparent 80%);mix-blend-mode:color-dodge;animation:signaltear 2.7s steps(1) infinite}
+.art{filter:contrast(1.55) brightness(.82) saturate(1.45) hue-rotate(12deg);animation:artshift 5s steps(1) infinite, imagepulse 9s ease-in-out infinite}
+.tint{background:linear-gradient(117deg,transparent 5%,#c000ff66 19%,transparent 27% 39%,#b8ff0060 48%,transparent 56% 68%,#00eaff55 76%,transparent 84%),repeating-linear-gradient(173deg,transparent 0 31px,#d7ff0020 32px,transparent 34px);opacity:.9;animation:chromatic 1.7s steps(2) infinite}
+.grid{background-size:29px 29px;opacity:.55;transform:perspective(500px) rotateX(9deg) scale(1.1)}
+.panel{border:1px solid #e6e1ff;box-shadow:0 0 5px #fff,0 0 22px #c000ff99,8px 7px 0 #9cff0033, -4px 0 0 #00eaff55;backdrop-filter:blur(1px);animation:float 3.4s ease-in-out infinite, panelglitch 6s steps(1) infinite}
+.panel:nth-of-type(2n){border-color:var(--g);transform:rotate(-1deg)}
+.panel:nth-of-type(3n){border-color:var(--c);animation-delay:-1.4s}
+.ph{background:linear-gradient(90deg,#c000ff99,#b8ff0066,#00eaff66);text-shadow:0 0 8px #fff}
+.pb{text-shadow:0 0 5px #c000ff66}
+.title{font-size:clamp(54px,9vw,132px);letter-spacing:-.085em;text-shadow:5px 0 var(--p),-5px 0 var(--g),0 0 9px white,0 0 45px #a000ff;animation:tear 2.1s steps(1) infinite}
+.maincopy{filter:drop-shadow(0 0 16px #9dff0088)}
+.glitch{height:7px;filter:blur(.2px);box-shadow:0 0 18px currentColor,0 0 42px currentColor}
+.cross{font-size:clamp(28px,4vw,58px);text-shadow:0 0 5px #fff,0 0 24px var(--p),3px 0 var(--g);animation:spin 7s linear infinite, flicker .9s steps(2) infinite}
+.chaos-layer{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.chaos-word{position:absolute;color:#eaffba;font-size:clamp(9px,1vw,14px);letter-spacing:.22em;text-shadow:0 0 8px var(--g),3px 0 var(--p);mix-blend-mode:screen;animation:wordflicker 2.4s steps(1) infinite}
+.chaos-word:nth-child(1){left:23%;top:23%;transform:rotate(-8deg)}
+.chaos-word:nth-child(2){right:21%;top:29%;color:#d9aaff;transform:rotate(90deg);animation-delay:-.8s}
+.chaos-word:nth-child(3){left:36%;bottom:17%;color:#8ffaff;transform:rotate(4deg);animation-delay:-1.3s}
+.chaos-word:nth-child(4){right:7%;top:67%;transform:rotate(-90deg);animation-delay:-.4s}
+.chaos-word:nth-child(5){left:9%;top:57%;color:#d9aaff;animation-delay:-1.8s}
+.chaos-word:nth-child(6){right:31%;top:8%;color:#8ffaff;animation-delay:-.3s}
+.ring{position:absolute;border:1px solid #b8ff0088;border-radius:50%;box-shadow:0 0 15px #b8ff0055,inset 0 0 15px #c000ff44;transform:rotate(-23deg);animation:ringpulse 4s ease-in-out infinite}
+.ring.r1{width:44vw;height:44vw;left:29%;top:4%}.ring.r2{width:58vw;height:19vw;left:19%;top:30%;border-color:#c000ff99;transform:rotate(32deg);animation-delay:-2s}.ring.r3{width:27vw;height:52vw;left:42%;top:-5%;border-color:#00eaff77;transform:rotate(58deg);animation-delay:-1s}
+.fragment{position:absolute;font:700 9px var(--mono);color:#fff;opacity:.8;writing-mode:vertical-rl;text-shadow:0 0 8px var(--p);animation:fragment 3s steps(1) infinite}
+.fragment.f1{left:18%;top:8%}.fragment.f2{right:19%;bottom:11%;color:var(--g);animation-delay:-1s}.fragment.f3{left:47%;top:4%;color:var(--c);animation-delay:-2s}
+@keyframes scanwarp{0%,100%{transform:translateY(0) skewY(0);opacity:.35}25%{transform:translateY(11px) skewY(1deg);opacity:.9}50%{transform:translateY(-7px) skewY(-1deg);opacity:.55}75%{transform:translateY(3px);opacity:1}}
+@keyframes signaltear{0%,88%,100%{opacity:.25;transform:translateX(0)}89%{opacity:1;transform:translateX(14px)}91%{opacity:.7;transform:translateX(-21px)}93%{opacity:.1;transform:translateX(5px)}}
+@keyframes imagepulse{0%,100%{transform:scale(1.02)}48%{transform:scale(1.075) translate(-.5%,.3%)}52%{transform:scale(1.02) translate(.4%,-.2%)}}
+@keyframes panelglitch{0%,92%,100%{translate:0 0;filter:none}93%{translate:-5px 2px;filter:hue-rotate(70deg)}95%{translate:7px -1px;filter:contrast(2)}}
+@keyframes flicker{0%,100%{opacity:1}48%{opacity:.25}50%{opacity:.9}72%{opacity:.4}}
+@keyframes wordflicker{0%,100%{opacity:.8;transform:translate(0)}30%{opacity:.15}31%{opacity:1;transform:translate(8px,-3px)}65%{opacity:.55}66%{opacity:1;transform:translate(-5px,2px)}}
+@keyframes ringpulse{0%,100%{scale:1;opacity:.25}50%{scale:1.08;opacity:.85}}
+@keyframes fragment{0%,100%{opacity:.8;clip-path:inset(0)}22%{opacity:.15;clip-path:inset(40% 0 20%)}23%{opacity:1;transform:translateX(8px)}71%{opacity:.4}}
+@media(max-width:900px){.ring{opacity:.35}.chaos-word{font-size:8px}.fragment{display:none}}
+
 </style></head><body><div class="noise"></div><header><span>NEUTRALZIL OS — THE LAST SYSTEM YOU'LL NEED.</span><span id="clock">00:00:00</span><span>□ ▣ ×</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="tint"></div><div class="grid"></div>
 <aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><small>DIRECTORY</small><nav><a class="active" href="#home">› Home</a><a href="#system">› System</a><a href="#core">› Neural Core</a><a href="#download">› Download</a><a href="#docs">› Documentation</a><a href="#roadmap">› Roadmap</a><a href="#community">› Community</a></nav></aside>
 <div class="glitch gl1"></div><div class="glitch gl2"></div><div class="glitch gl3"></div><div class="glitch gl4"></div><span class="cross x1">✝</span><span class="cross x2">✛</span><span class="vertical">SYSTEM BREACH // REALITY DESYNC // SIGNAL LOST</span><span class="vertical v2">DO NOT LOOK AWAY // IT SEES YOU</span>
@@ -28,6 +67,14 @@ header{height:29px;position:fixed;z-index:100;inset:0 0 auto;background:#050509;
 <div class="panel p6"><div class="ph">EYE TRACKER <b>ON</b></div><div class="pb">GAZE VECTOR: [450,380]<br>SUBJECT: OBSERVED<br>OBSERVER: UNKNOWN</div></div>
 <div class="panel p7"><div class="ph">WARNING <b>!</b></div><div class="pb">DO NOT<br>TRUST<br>THE MIRROR</div></div>
 <div class="panel p8"><div class="ph">CORE DUMP <b>0xFF</b></div><div class="pb">IDENTITY<br>NOT FOUND<br>TRY AGAIN</div></div>
+<div class="chaos-layer" aria-hidden="true">
+<div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+<span class="chaos-word">WAKE / WAKE / WAKE</span><span class="chaos-word">SIGNAL IS INSIDE</span><span class="chaos-word">NO EXIT FROM THE LOOP</span><span class="chaos-word">YOU ARE THE VARIABLE</span><span class="chaos-word">THOUGHT.EXE</span><span class="chaos-word">REALITY BUFFER OVERFLOW</span>
+<span class="fragment f1">0xA7 // MEMORY IS NOT YOURS</span><span class="fragment f2">LOOK AGAIN / LOOK AGAIN</span><span class="fragment f3">NEURAL TRACE: FOUND</span>
+</div>
+<div class="panel" style="left:24%;top:39%;width:170px;transform:rotate(3deg);animation-delay:-.7s"><div class="ph">THOUGHT STREAM <b>LIVE</b></div><div class="pb">I THINK THEREFORE<br>PROCESS RUNNING<br><span style="color:var(--g)">WHO STARTED IT?</span></div></div>
+<div class="panel" style="right:22%;top:54%;width:185px;transform:rotate(-4deg);animation-delay:-2s"><div class="ph">SIGNAL FRAGMENT <b>???</b></div><div class="pb">010101 / ECHO<br>VOICE NOT LOCATED<br><span style="color:var(--c)">LISTEN CLOSER</span></div></div>
+<div class="panel" style="left:39%;top:13%;width:155px;transform:rotate(-2deg);animation-delay:-1.5s"><div class="ph">REALITY CHECK <b>FAIL</b></div><div class="pb">WORLD: RENDERED<br>SELF: UNKNOWN<br>STATUS: <span style="color:var(--p)">DIVERGED</span></div></div>
 <div class="maincopy"><div style="font-size:10px;letter-spacing:.3em;color:var(--g)">A NEW ERA OF CONSCIOUSNESS</div><h1 class="title">NEUTRALZIL</h1><div class="tag">Powered by chaos. <b>Sustained by you.</b></div><a class="cta" href="#system">EXPLORE SYSTEM　›</a></div></section>
 <section class="lower" id="system"><div style="color:var(--g);font-size:10px;letter-spacing:.25em">/ 01 — SYSTEM ARCHITECTURE</div><h2>THE SYSTEM IS NOT A TOOL.</h2><div class="tiles"><article class="tile"><b>01 / FOUNDATION</b><h3>ZealOS base</h3>Low-level experimental computing environment.</article><article class="tile" id="docs"><b>02 / INTELLIGENCE</b><h3>Neural Core</h3>Neural and system components under active development.</article><article class="tile" id="roadmap"><b>03 / ROADMAP</b><h3>Beyond the shell</h3>Desktop, system integration, and future capabilities.</article></div></section>
 <section class="lower" id="download"><div style="color:var(--g);font-size:10px;letter-spacing:.25em">/ 02 — ACCESS</div><h2>ENTER THE SYSTEM.</h2><p>Experimental project. Hardware compatibility and builds are under active development.</p><a href="https://github.com/zssg74190-wq/TDA/releases">VIEW RELEASES ↗</a>　<a href="https://github.com/zssg74190-wq/TDA">SOURCE REPOSITORY ↗</a></section>
