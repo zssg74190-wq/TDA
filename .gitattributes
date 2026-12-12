@@ -1,0 +1,5 @@
+# Explicit language classification for the NeuralZeal source tree.
+*.HC linguist-language=HolyC
+*.HH linguist-language=C++
+*.asm linguist-language=Assembly
+*.bin linguist-detectable=false
