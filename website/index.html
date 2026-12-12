@@ -494,49 +494,52 @@ footer{padding:18px 5vw;background:#101110;border-top:1px solid #454640;color:#8
 <script>
 const clockEl=document.getElementById('clock');
 const links=[...document.querySelectorAll('nav a')];
-const observed=['home','memdump','nodes','download','manual'];
-const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))}),{rootMargin:'-30% 0px -55% 0px'});
-observed.forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el)});
-const started=performance.now();let ticks=0;const memOut=document.getElementById('mem-output');
-function fmtTime(ms){const n=Math.floor(ms/1000);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':')}
-function updateRuntime(){
-  ticks++;
-  const heap=performance.memory?Math.round(performance.memory.usedJSHeapSize/1024):null;
-  memOut.textContent='WEB_REV: 2026.12.12-DEV\nOS_RELEASE: neutralzil-0.1.0\nPAGE_UPTIME: '+fmtTime(performance.now()-started)+'\nCORE_TICKS: '+String(ticks).padStart(8,'0')+' (UI TIMER)\nJS_HEAP_USED: '+(heap===null?'NOT EXPOSED BY THIS BROWSER':heap+' KB')+'\nPHYSICAL_MEMORY: NOT EXPOSED TO BROWSER\nKERNEL_MEMORY_MAP: NOT ACCESSIBLE FROM WEB PAGE';
-  if(clockEl)clockEl.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});
+const observed=['home','status','nodes','download','manual'];
+if('IntersectionObserver' in window){
+ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting)links.forEach(link=>link.classList.toggle('active',link.hash==='#'+e.target.id));
+ }),{rootMargin:'-25% 0px -60% 0px'});
+ observed.forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el)});
 }
-updateRuntime();setInterval(updateRuntime,1000);
+const started=performance.now(),memOut=document.getElementById('mem-output');
+function updateSession(){
+ const elapsed=Math.floor((performance.now()-started)/1000);
+ const heap=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB':'not exposed';
+ memOut.textContent='LOCAL TIME   '+new Date().toLocaleTimeString('en-GB',{hour12:false})+'\nPAGE UPTIME  '+elapsed+' s\nVIEWPORT     '+innerWidth+' x '+innerHeight+'\nJS HEAP      '+heap+'\nOS MEMORY    unavailable in browser context';
+ if(clockEl)clockEl.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});
+}
+updateSession();setInterval(updateSession,1000);
 const logWindow=document.getElementById('log-window'),logStream=document.getElementById('log-stream');
-let logCount=0,logTimer=null;
-function logLine(message){const t=new Date().toLocaleTimeString('en-GB',{hour12:false});logStream.textContent+='['+t+'] '+message+'\n';logStream.scrollTop=logStream.scrollHeight}
+let logTimer=null;
+function logLine(message){logStream.textContent+='['+new Date().toLocaleTimeString('en-GB',{hour12:false})+'] '+message+'\n';logStream.scrollTop=logStream.scrollHeight}
 async function refreshNodes(){
  const out=document.getElementById('nodes-output'),meta=document.getElementById('nodes-meta');
  try{
   const response=await fetch('https://api.github.com/repos/zssg74190-wq/TDA/branches?per_page=100',{cache:'no-store'});
-  if(!response.ok)throw new Error('GitHub API HTTP '+response.status);
+  if(!response.ok)throw new Error('HTTP '+response.status);
   const branches=await response.json();
-  meta.textContent='REMOTE REPOSITORY RESPONDED // '+branches.length+' BRANCHES // '+new Date().toLocaleTimeString('en-GB',{hour12:false});
-  out.textContent=branches.map(b=>b.name.padEnd(34,' ')+' '+b.commit.sha.slice(0,12)).join('\n')+'\n\nSOURCE: api.github.com/repos/zssg74190-wq/TDA/branches';
- }catch(e){meta.textContent='REMOTE QUERY FAILED // '+e.message;out.textContent='NO LIVE DATA';}
+  meta.textContent=branches.length+' branches · '+new Date().toLocaleTimeString('en-GB',{hour12:false});
+  out.textContent=branches.map(branch=>branch.name+'   '+branch.commit.sha.slice(0,12)).join('\n');
+ }catch(error){meta.textContent='Repository data unavailable';out.textContent=error.message}
 }
 refreshNodes();setInterval(refreshNodes,60000);
 async function openLog(){
- logWindow.hidden=false;logStream.textContent='';logLine('TTY1 attached');logLine('Browser runtime initialized');logLine('Physical memory map: inaccessible from browser sandbox');
- logLine('Local UI timer started');
+ logWindow.hidden=false;logStream.textContent='';
+ logLine('Web session opened');
+ logLine('Repository: zssg74190-wq/TDA');
  try{
-  const r=await fetch('https://api.github.com/repos/zssg74190-wq/TDA/releases/tags/neutralzil-0.1.0',{cache:'no-store'});
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const release=await r.json();logLine('GitHub release query: OK // '+release.tag_name);
-  logLine('Release assets: '+release.assets.length);
-  const iso=release.assets.find(a=>a.name==='NeutralZil.iso');
-  if(iso)logLine('NeutralZil.iso: '+iso.size+' bytes // '+(iso.digest||'digest unavailable'));
- }catch(e){logLine('GitHub release query failed: '+e.message)}
- logLine('No hardware ports scanned: browser security boundary');
+  const response=await fetch('https://api.github.com/repos/zssg74190-wq/TDA/releases/tags/neutralzil-0.1.0',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const release=await response.json();
+  logLine('Release '+release.tag_name+' · '+release.assets.length+' assets');
+  release.assets.forEach(asset=>logLine(asset.name+' · '+asset.size+' bytes'));
+ }catch(error){logLine('Release query unavailable · '+error.message)}
+ logLine('Hardware telemetry is not available from this web page');
  if(logTimer)clearInterval(logTimer);
- logTimer=setInterval(()=>{logCount++;logLine('UI HEARTBEAT // tick '+logCount)},3000);
+ logTimer=setInterval(()=>logLine('Session active'),10000);
 }
 function closeLog(){logWindow.hidden=true;if(logTimer){clearInterval(logTimer);logTimer=null}}
 document.getElementById('open-log').addEventListener('click',openLog);
 document.getElementById('close-log').addEventListener('click',closeLog);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLog()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeLog()});
 </script></body></html>
