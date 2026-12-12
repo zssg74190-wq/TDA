@@ -434,70 +434,63 @@ body{padding-bottom:19px}
 .log-stream{margin:0;padding:12px;overflow:auto;max-height:58vh;white-space:pre-wrap;font:10px/1.7 var(--mono);color:#c9c7bd}
 .log-foot{border-top:1px solid #777;border-bottom:0;color:#999}
 @media(max-width:700px){.live-section{padding:26px 14px}.raw-table{min-width:680px}}
+/* Restrained system-console layout */
+:root{--mono:ui-monospace,"Lucida Console",monospace;color-scheme:dark}
+html{scroll-behavior:auto}
+body{background:#111211;color:#d0cec6;cursor:auto;font-size:13px}
+body:before{opacity:.16;mix-blend-mode:normal}body:after{opacity:.12;box-shadow:inset 0 0 90px #000}
+.noise{opacity:.045;animation:none}.storm-overlay{opacity:.13}
+header{height:26px;background:#171817;border-bottom:1px solid #4b4b46;color:#b9b7af;font-size:11px}
+.shell{padding-top:26px}.hero{height:calc(100vh - 26px);min-height:620px;background:#101110}
+.art{filter:grayscale(.72) contrast(1.2) brightness(.62)!important;animation:artshift 23s steps(1) infinite!important}
+.art:after{background:linear-gradient(90deg,#090a0ad9,transparent 36%,transparent 72%,#090a0a88),linear-gradient(0deg,#090a0a 0%,transparent 35%,#090a0a33)}
+.tint{opacity:.12!important;mix-blend-mode:normal!important;animation:none!important;background:linear-gradient(110deg,transparent 20%,#aaa2 50%,transparent 76%)}
+.grid{opacity:.09;background-size:64px 64px}
+.leftnav{width:190px;background:#111211ef;border-right:1px solid #565650;padding:18px 13px}
+.brand{font:12px var(--mono);letter-spacing:.04em;margin-bottom:30px;color:#ddd}.brand em{color:#999}
+.leftnav nav{gap:0;margin-top:14px}.leftnav a{font:12px var(--mono);padding:9px 7px;color:#aaa;border:0;border-bottom:1px solid #292a27}
+.leftnav a:hover,.leftnav a.active{background:#292a27;color:#eee;border-color:#777}
+.maincopy{left:190px;text-align:left;padding:36px;top:56%;transform:translateY(-50%)}
+.title{font:700 clamp(46px,7vw,92px)/.98 Georgia,"Times New Roman",serif;letter-spacing:-.045em;color:#d6d3c9;text-shadow:1px 1px #555!important;animation:none!important}
+.cta{margin-top:22px;padding:8px 12px;border:1px solid #777;background:#20211f;color:#ddd;box-shadow:none;font:12px var(--mono);transition:none}
+.cta:hover{background:#ddd;color:#111}
+.console-section{display:grid;grid-template-columns:190px minmax(0,1fr);gap:0;padding:34px 5vw 42px;border-top:1px solid #454640;background:rgba(16,17,16,.94);min-height:0}
+.section-index{color:#74756d;font:11px var(--mono);padding-top:5px}.section-body{max-width:980px}
+.section-body h2{font:16px var(--mono);font-weight:400;letter-spacing:.025em;color:#ddd;margin:0 0 22px}
+#mem-output,#nodes-output{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.8 var(--mono);color:#aaa;background:none;border:0;padding:0}
+#nodes-meta{font:11px var(--mono);color:#85867f;margin-bottom:12px}
+.release-row{display:grid;grid-template-columns:minmax(160px,1fr) minmax(130px,220px) 100px;gap:20px;padding:12px 0;border-top:1px solid #44463f;font:12px var(--mono);color:#c7c5bd}
+.release-row:last-of-type{border-bottom:1px solid #44463f}
+.release-row a,.release-note a,footer a{color:#d4d1c8;text-decoration:underline;text-underline-offset:3px}
+.checksum{margin:18px 0 8px;font:11px/1.8 var(--mono);color:#85867f;overflow-wrap:anywhere}
+.release-note,.manual-copy{font:13px/1.8 var(--mono);color:#b4b2aa;max-width:760px}.manual-copy{margin:0 0 14px}
+footer{padding:18px 5vw;background:#101110;border-top:1px solid #454640;color:#888;font:11px var(--mono)}
+.log-window{background:#111211;border:1px solid #777;box-shadow:5px 5px #0008}
+.log-head,.log-foot{background:#292a27;font:11px var(--mono)}.log-stream{font:12px/1.7 var(--mono)}
+@media(max-width:900px){.leftnav{width:100%;height:auto;bottom:auto;display:flex;align-items:center;gap:15px;padding:8px 12px}.brand{margin:0}.leftnav nav{display:flex;margin:0;overflow:auto}.leftnav a{white-space:nowrap;padding:7px}.maincopy{left:0;top:58%;padding:22px}.console-section{grid-template-columns:38px minmax(0,1fr);padding:28px 18px}.release-row{grid-template-columns:1fr auto;gap:8px}.release-row a{grid-column:2}}
+@media(max-width:560px){.hero{min-height:700px}.title{font-size:46px}.leftnav nav a{font-size:10px}.release-row{font-size:10px}.art{background-position:center}}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute"><filter id="vga16" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0.05 0.42"/><feFuncG type="discrete" tableValues="0.06 0.38"/><feFuncB type="discrete" tableValues="0.07 0.22 0.42 0.62"/></feComponentTransfer></filter></svg><div class="noise"></div><svg class="storm-overlay" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><filter id="stormNoise"><feTurbulence type="fractalNoise" baseFrequency=".012 .075" numOctaves="3" seed="17" stitchTiles="stitch"><animate attributeName="baseFrequency" dur="19s" values=".008 .05;.018 .11;.006 .035;.014 .09;.008 .05" repeatCount="indefinite"/></feTurbulence><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncG type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncB type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncA type="table" tableValues="0 .48"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#stormNoise)"/></svg><header><span>REMOTE SESSION 04</span><span id="clock">00:00:00</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="flashburst"></div><div class="tint"></div><div class="grid"></div>
-<aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><nav><a class="active" href="#home">› Home</a><a href="#system">› System</a><a href="#core">› Neural Core</a><a href="#download">› Download</a><a href="#docs">› MANUAL.TXT</a><a href="#roadmap">› MEM_DUMP</a><a href="#community">› NODES</a></nav></aside>
-<div class="glitch gl1"></div><div class="glitch gl2"></div><div class="glitch gl3"></div><div class="glitch gl4"></div><span class="cross x1">✝</span><span class="cross x2">✛</span>
+<aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><nav><a class="active" href="#home">Home</a><a href="#status">Session</a><a href="#nodes">Nodes</a><a href="#download">Releases</a><a href="#manual">Manual</a></nav></aside>
+
 <div class="maincopy"><h1 class="title">NEUTRALZIL</h1><button class="cta" id="open-log" type="button">[ OPEN LOG ]</button></div></section>
 
-<section class="lower live-section" id="memdump">
-  <div class="section-code">RUNTIME // LOCAL BROWSER CONTEXT</div>
-  <h2>MEM_DUMP</h2>
-  <pre class="terminal-output" id="mem-output">WEB_REV: 2026.12.12-DEV
-OS_RELEASE: neutralzil-0.1.0
-PAGE_UPTIME: 00:00:00
-CORE_TICKS: 00000000
-JS_HEAP: CHECKING...
-PHYSICAL_MEMORY: NOT EXPOSED TO BROWSER
-MEMORY_MAP: KERNEL PRIVILEGE REQUIRED</pre>
-</section>
-<section class="lower live-section" id="nodes">
-  <div class="section-code">GITHUB // LIVE REPOSITORY STATE</div>
-  <h2>NODES</h2>
-  <div class="terminal-meta" id="nodes-meta">QUERYING REMOTE REPOSITORY...</div>
-  <pre class="terminal-output" id="nodes-output">WAITING FOR API RESPONSE...</pre>
-</section>
-<section class="lower live-section" id="download">
-  <div class="section-code">RELEASE ARCHIVE // VERIFIED METADATA</div>
-  <h2>DOWNLOAD</h2>
-  <div class="table-wrap"><table class="raw-table">
-    <thead><tr><th>FILE</th><th>SIZE (BYTES)</th><th>SHA-256</th><th>GET</th></tr></thead>
-    <tbody>
-      <tr><td>NeutralZil.iso</td><td>50067456</td><td class="hash">ac60d1d6f0968fc9d3bbcae534ef7038120e29c3196aa668d022d98b820c4d2b</td><td><a href="https://github.com/zssg74190-wq/TDA/releases/download/neutralzil-0.1.0/NeutralZil.iso">[ ISO ]</a></td></tr>
-      <tr><td>NeutralZil.img</td><td>50067456</td><td class="hash">ac60d1d6f0968fc9d3bbcae534ef7038120e29c3196aa668d022d98b820c4d2b</td><td><a href="https://github.com/zssg74190-wq/TDA/releases/download/neutralzil-0.1.0/NeutralZil.img">[ IMG ]</a></td></tr>
-    </tbody>
-  </table></div>
-  <p class="terminal-meta">RELEASE: neutralzil-0.1.0 // BOTH ASSETS HAVE IDENTICAL SHA-256.</p>
-  <h3>CHANGELOG // VERIFIED COMMITS</h3>
-  <pre class="terminal-output">2026-12-11  Add NeutralZil Angel Chaos desktop shell
-2026-12-11  Wire Angel Chaos desktop into user startup</pre>
-  <p><a href="https://github.com/zssg74190-wq/TDA/releases/tag/neutralzil-0.1.0">[ RELEASE RECORD ]</a>　<a href="https://github.com/zssg74190-wq/TDA/releases/download/neutralzil-0.1.0/SHA256SUMS.txt">[ SHA256SUMS.TXT ]</a></p>
-</section>
-<section class="lower live-section" id="manual">
-  <div class="section-code">MANUAL.TXT // 0001</div>
-  <h2>MANUAL.TXT</h2>
-  <pre class="manifesto">I build this system to reduce the distance between intention and machine.
-
-I do not want an operating system to be a cathedral of compatibility layers.
-I want a small machine whose behavior can be inspected, understood and changed.
-
-POSIX is not the center of this design. Compatibility is a cost, not a virtue
-by itself. Modern driver stacks are not accepted as unquestionable foundations.
-Heavy graphical shells are not required to make a computer useful.
-
-The preferred path is direct, explicit and minimal: memory that can be examined,
-hardware interfaces that can be understood, and a system that does not hide
-its state behind layers of presentation.
-
-This is an experimental direction, not a claim that every device is supported.
-Where hardware access is unavailable or unsafe, the system must say so.
-Unknown state is better than invented certainty.</pre>
-</section>
-<footer id="community"><span>NEUTRALZIL</span><span>© 2026</span></footer></div>
+<section class="console-section" id="status"><div class="section-index">01</div><div class="section-body"><h2>SESSION</h2><pre id="mem-output">SESSION STARTING</pre></div></section>
+<section class="console-section" id="nodes"><div class="section-index">02</div><div class="section-body"><h2>NODES</h2><div id="nodes-meta">Connecting to repository...</div><pre id="nodes-output">Waiting for response.</pre></div></section>
+<section class="console-section" id="download"><div class="section-index">03</div><div class="section-body"><h2>RELEASES</h2>
+<div class="release-row"><span>NeutralZil.iso</span><span>50,067,456 bytes</span><a href="https://github.com/zssg74190-wq/TDA/releases/download/neutralzil-0.1.0/NeutralZil.iso">Download</a></div>
+<div class="release-row"><span>NeutralZil.img</span><span>50,067,456 bytes</span><a href="https://github.com/zssg74190-wq/TDA/releases/download/neutralzil-0.1.0/NeutralZil.img">Download</a></div>
+<p class="checksum">SHA-256<br>ac60d1d6f0968fc9d3bbcae534ef7038120e29c3196aa668d022d98b820c4d2b</p>
+<p class="release-note">0.1.0 — Angel Chaos desktop shell added; desktop startup entry connected. <a href="https://github.com/zssg74190-wq/TDA/releases/tag/neutralzil-0.1.0">Release notes</a></p></div></section>
+<section class="console-section" id="manual"><div class="section-index">04</div><div class="section-body"><h2>MANUAL.TXT</h2>
+<p class="manual-copy">NeutralZil is an experimental operating system built on ZealOS. The project explores a compact environment with direct, inspectable system behavior.</p>
+<p class="manual-copy">Compatibility is selective. POSIX is not a project requirement. Hardware support is limited and must be verified on the target machine. The desktop shell is experimental.</p>
+<p class="manual-copy">This repository contains work in progress. Release images are provided for testing; they are not a claim of production readiness.</p></div></section>
+<footer id="community"><span>NeutralZil</span><a href="https://github.com/zssg74190-wq/TDA">Source repository</a></footer></div>
 <div class="log-window" id="log-window" hidden role="dialog" aria-modal="true" aria-label="Live system log">
   <div class="log-head"><span>TTY1 // LIVE SYSTEM LOG</span><button id="close-log" type="button">[ X ]</button></div>
   <pre id="log-stream" class="log-stream"></pre>
   <div class="log-foot">FOLLOWING LOCAL SESSION // ESC TO CLOSE</div>
-</div>\n<div class="system-status" aria-label="System status">MEM: 640K&nbsp; | &nbsp;IRQ 14: IDLE</div>
+</div>\n
 <script>
 const clockEl=document.getElementById('clock');
 const links=[...document.querySelectorAll('nav a')];
