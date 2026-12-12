@@ -3,7 +3,7 @@ name: Publish NeutralZil website
 on:
   push:
     branches:
-      - neutralzil-website
+      - main
     paths:
       - "website/**"
       - ".github/workflows/deploy-website.yml"
