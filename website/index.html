@@ -56,7 +56,36 @@ header{height:29px;position:fixed;z-index:100;inset:0 0 auto;background:#050509;
 @keyframes fragment{0%,100%{opacity:.8;clip-path:inset(0)}22%{opacity:.15;clip-path:inset(40% 0 20%)}23%{opacity:1;transform:translateX(8px)}71%{opacity:.4}}
 @media(max-width:900px){.ring{opacity:.35}.chaos-word{font-size:8px}.fragment{display:none}}
 
-</style></head><body><div class="noise"></div><header><span>NEUTRALZIL OS — THE LAST SYSTEM YOU'LL NEED.</span><span id="clock">00:00:00</span><span>□ ▣ ×</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="tint"></div><div class="grid"></div>
+
+/* LUMINANCE OVERDRIVE — brighter, denser, still controlled */
+:root{--g:#d4ff00;--p:#ed00ff;--c:#00f6ff;--w:#ffffff}
+body{background:#030309}
+body:before{opacity:.72;background:repeating-linear-gradient(0deg,transparent 0 1px,#ffffff28 2px,transparent 3px)}
+.noise{opacity:.22;mix-blend-mode:screen}
+.hero{background:radial-gradient(ellipse at 50% 45%,#39204f 0%,#111020 35%,#030309 78%)}
+.art{filter:contrast(1.72) brightness(1.02) saturate(1.8) hue-rotate(18deg);animation:artshift 3.8s steps(1) infinite,imagepulse 6s ease-in-out infinite}
+.tint{opacity:1;background:linear-gradient(118deg,transparent 0 9%,#ec00ff88 17%,transparent 25% 38%,#d4ff0080 46%,transparent 54% 66%,#00f6ff88 75%,transparent 84%),repeating-linear-gradient(167deg,transparent 0 19px,#eaff0030 20px,transparent 22px),linear-gradient(35deg,#7b00ff22,#00eaff22)}
+.grid{opacity:.72;background-size:22px 22px;filter:drop-shadow(0 0 5px #b000ff)}
+.title{color:#fff;text-shadow:7px 0 var(--p),-7px 0 var(--g),0 0 5px #fff,0 0 22px #fff,0 0 55px var(--p),0 0 90px var(--c);animation:tear 1.55s steps(1) infinite, titleglow 2.2s ease-in-out infinite}
+.tag,.maincopy>div:first-child{ text-shadow:0 0 8px #fff,0 0 20px var(--c)}
+.cta{border-color:#fff;background:#160b25ee;box-shadow:0 0 8px #fff,0 0 24px var(--p),inset 0 0 15px #b000ff66}
+.cta:hover{background:var(--p);box-shadow:0 0 12px #fff,0 0 45px var(--p)}
+.panel{background:#080511f5;border-color:#fff;box-shadow:0 0 5px #fff,0 0 17px var(--p),0 0 34px #b000ff88,7px 7px 0 #d4ff0055;animation:float 2.6s ease-in-out infinite,panelglitch 4.2s steps(1) infinite}
+.ph{background:linear-gradient(90deg,#ec00ffdd,#5b1cffdd,#00dfffbb);box-shadow:inset 0 -1px 0 #fff;text-shadow:0 0 9px #fff}
+.eye{color:#fff;text-shadow:0 0 8px #fff,0 0 25px var(--p),0 0 45px var(--c)}
+.bars{background:#28203a;box-shadow:0 0 8px #b000ff66}.bars i{background:linear-gradient(90deg,#fff,var(--p),var(--c),var(--g));box-shadow:0 0 7px #fff,0 0 18px var(--g)}
+.glitch{height:9px;filter:blur(.35px);box-shadow:0 0 8px #fff,0 0 24px currentColor,0 0 50px currentColor}
+.cross{color:#fff;text-shadow:0 0 7px #fff,0 0 22px var(--p),0 0 40px var(--c),4px 0 var(--g)}
+.ring{border-width:2px;box-shadow:0 0 8px #fff,0 0 23px var(--g),inset 0 0 20px var(--p)}
+.chaos-word{color:#fff;text-shadow:0 0 5px #fff,0 0 14px var(--g),3px 0 var(--p),-2px 0 var(--c)}
+.fragment{text-shadow:0 0 6px #fff,0 0 18px var(--p)}
+.lower{background:radial-gradient(ellipse at 80% 0%,#2b1040 0%,#07070c 52%);box-shadow:inset 0 1px 0 #fff3}
+.tile{border-color:#d4ff0077;box-shadow:0 0 18px #a000ff22,inset 0 0 22px #a000ff12}
+@keyframes titleglow{0%,100%{filter:brightness(1);letter-spacing:-.085em}50%{filter:brightness(1.55);letter-spacing:-.07em}}
+@keyframes flashburst{0%,94%,100%{opacity:0}95%{opacity:.7}96%{opacity:.12}97%{opacity:.45}}
+.hero .flashburst{position:absolute;inset:0;z-index:11;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#fff8 49%,transparent 58%);mix-blend-mode:screen;animation:flashburst 5.5s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){.hero .flashburst{display:none}}
+</style></head><body><div class="noise"></div><header><span>NEUTRALZIL OS — THE LAST SYSTEM YOU'LL NEED.</span><span id="clock">00:00:00</span><span>□ ▣ ×</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="flashburst"></div><div class="tint"></div><div class="grid"></div>
 <aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><small>DIRECTORY</small><nav><a class="active" href="#home">› Home</a><a href="#system">› System</a><a href="#core">› Neural Core</a><a href="#download">› Download</a><a href="#docs">› Documentation</a><a href="#roadmap">› Roadmap</a><a href="#community">› Community</a></nav></aside>
 <div class="glitch gl1"></div><div class="glitch gl2"></div><div class="glitch gl3"></div><div class="glitch gl4"></div><span class="cross x1">✝</span><span class="cross x2">✛</span><span class="vertical">SYSTEM BREACH // REALITY DESYNC // SIGNAL LOST</span><span class="vertical v2">DO NOT LOOK AWAY // IT SEES YOU</span>
 <div class="panel p1"><div class="ph">NEURAL OS <b>●</b></div><div class="pb">_init...<br>_load_core...<br>_connect_neural...<br>_welcome.<br><span style="color:var(--p)">✳ 0x0001 / AWAKENING</span></div></div>
