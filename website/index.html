@@ -411,12 +411,139 @@ body:after{opacity:.32!important;box-shadow:inset 0 0 130px #000!important}
 }
 body{padding-bottom:19px}
 @media(max-width:600px){.system-status{font-size:8px}}
+
+/* Live terminal surfaces */
+.live-section{min-height:0;padding:34px 28px 38px 198px;border-top:1px solid #7778;background:linear-gradient(90deg,#090a0bdc,#101112c9)!important;color:#d4d1c8}
+.live-section h2{font:600 17px/1.2 var(--mono);letter-spacing:.08em;margin:8px 0 18px;color:#e0ddd4}
+.live-section h3{font:600 11px var(--mono);margin:22px 0 10px;color:#bbb}
+.section-code,.terminal-meta{font:10px var(--mono);color:#999;letter-spacing:.06em;margin:0 0 12px}
+.terminal-output,.manifesto{white-space:pre-wrap;overflow-wrap:anywhere;background:#070809a8;border:1px solid #62615c;border-left:2px solid #aaa;padding:14px;color:#c5c2b8;font:11px/1.8 var(--mono);max-width:100%;margin:0}
+.manifesto{max-width:900px;color:#c9c6bd}
+.table-wrap{overflow-x:auto}
+.raw-table{border-collapse:collapse;width:100%;font:10px var(--mono);text-align:left}
+.raw-table th,.raw-table td{border-bottom:1px solid #6668;padding:10px 8px;vertical-align:top}
+.raw-table th{color:#aaa;font-weight:400}
+.raw-table td{color:#ddd}
+.raw-table .hash{font-size:9px;overflow-wrap:anywhere;max-width:330px}
+.raw-table a,.live-section a{color:#ddd;text-decoration:underline;text-underline-offset:3px}
+.cta{font:11px var(--mono);cursor:pointer}
+.log-window{position:fixed;z-index:120;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,90vw);max-height:75vh;background:#08090bee;border:1px solid #aaa;box-shadow:8px 8px #000b;color:#ddd}
+.log-window[hidden]{display:none}
+.log-head,.log-foot{display:flex;justify-content:space-between;padding:8px 10px;background:#343532;border-bottom:1px solid #888;font:10px var(--mono)}
+.log-head button{background:#aaa;color:#111;border:1px outset #eee;font:10px var(--mono);cursor:pointer}
+.log-stream{margin:0;padding:12px;overflow:auto;max-height:58vh;white-space:pre-wrap;font:10px/1.7 var(--mono);color:#c9c7bd}
+.log-foot{border-top:1px solid #777;border-bottom:0;color:#999}
+@media(max-width:700px){.live-section{padding:26px 14px}.raw-table{min-width:680px}}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute"><filter id="vga16" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0.05 0.42"/><feFuncG type="discrete" tableValues="0.06 0.38"/><feFuncB type="discrete" tableValues="0.07 0.22 0.42 0.62"/></feComponentTransfer></filter></svg><div class="noise"></div><svg class="storm-overlay" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><filter id="stormNoise"><feTurbulence type="fractalNoise" baseFrequency=".012 .075" numOctaves="3" seed="17" stitchTiles="stitch"><animate attributeName="baseFrequency" dur="19s" values=".008 .05;.018 .11;.006 .035;.014 .09;.008 .05" repeatCount="indefinite"/></feTurbulence><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncG type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncB type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncA type="table" tableValues="0 .48"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#stormNoise)"/></svg><header><span>REMOTE SESSION 04</span><span id="clock">00:00:00</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="flashburst"></div><div class="tint"></div><div class="grid"></div>
 <aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><nav><a class="active" href="#home">› Home</a><a href="#system">› System</a><a href="#core">› Neural Core</a><a href="#download">› Download</a><a href="#docs">› MANUAL.TXT</a><a href="#roadmap">› MEM_DUMP</a><a href="#community">› NODES</a></nav></aside>
 <div class="glitch gl1"></div><div class="glitch gl2"></div><div class="glitch gl3"></div><div class="glitch gl4"></div><span class="cross x1">✝</span><span class="cross x2">✛</span>
 <div class="maincopy"><h1 class="title">NEUTRALZIL</h1><a class="cta" href="#system">[ OPEN LOG ]</a></div></section>
 
-<section class="lower access" id="download"><h2>DOWNLOAD</h2><p>Experimental build. Hardware compatibility is unverified.</p><a href="https://github.com/zssg74190-wq/TDA/releases">BUILD ARCHIVE ↗</a>　<a href="https://github.com/zssg74190-wq/TDA">SOURCE REPOSITORY ↗</a></section>
+<section class="lower live-section" id="memdump">
+  <div class="section-code">RUNTIME // LOCAL BROWSER CONTEXT</div>
+  <h2>MEM_DUMP</h2>
+  <pre class="terminal-output" id="mem-output">WEB_REV: 2026.12.12-DEV
+OS_RELEASE: neutralzil-0.1.0
+PAGE_UPTIME: 00:00:00
+CORE_TICKS: 00000000
+JS_HEAP: CHECKING...
+PHYSICAL_MEMORY: NOT EXPOSED TO BROWSER
+MEMORY_MAP: KERNEL PRIVILEGE REQUIRED</pre>
+</section>
+<section class="lower live-section" id="nodes">
+  <div class="section-code">GITHUB // LIVE REPOSITORY STATE</div>
+  <h2>NODES</h2>
+  <div class="terminal-meta" id="nodes-meta">QUERYING REMOTE REPOSITORY...</div>
+  <pre class="terminal-output" id="nodes-output">WAITING FOR API RESPONSE...</pre>
+</section>
+<section class="lower live-section" id="download">
+  <div class="section-code">RELEASE ARCHIVE // VERIFIED METADATA</div>
+  <h2>DOWNLOAD</h2>
+  <div class="table-wrap"><table class="raw-table">
+    <thead><tr><th>FILE</th><th>SIZE (BYTES)</th><th>SHA-256</th><th>GET</th></tr></thead>
+    <tbody>
+      <tr><td>NeutralZil.iso</td><td>50067456</td><td class="hash">ac60d1d6f0968fc9d3bbcae534ef7038120e29c3196aa668d022d98b820c4d2b</td><td><a href="https://github.com/zssg74190-wq/TDA/releases/download/neutralzil-0.1.0/NeutralZil.iso">[ ISO ]</a></td></tr>
+      <tr><td>NeutralZil.img</td><td>50067456</td><td class="hash">ac60d1d6f0968fc9d3bbcae534ef7038120e29c3196aa668d022d98b820c4d2b</td><td><a href="https://github.com/zssg74190-wq/TDA/releases/download/neutralzil-0.1.0/NeutralZil.img">[ IMG ]</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="terminal-meta">RELEASE: neutralzil-0.1.0 // BOTH ASSETS HAVE IDENTICAL SHA-256.</p>
+  <h3>CHANGELOG // VERIFIED COMMITS</h3>
+  <pre class="terminal-output">2026-12-11  Add NeutralZil Angel Chaos desktop shell
+2026-12-11  Wire Angel Chaos desktop into user startup</pre>
+  <p><a href="https://github.com/zssg74190-wq/TDA/releases/tag/neutralzil-0.1.0">[ RELEASE RECORD ]</a>　<a href="https://github.com/zssg74190-wq/TDA/releases/download/neutralzil-0.1.0/SHA256SUMS.txt">[ SHA256SUMS.TXT ]</a></p>
+</section>
+<section class="lower live-section" id="manual">
+  <div class="section-code">MANUAL.TXT // 0001</div>
+  <h2>MANUAL.TXT</h2>
+  <pre class="manifesto">I build this system to reduce the distance between intention and machine.
+
+I do not want an operating system to be a cathedral of compatibility layers.
+I want a small machine whose behavior can be inspected, understood and changed.
+
+POSIX is not the center of this design. Compatibility is a cost, not a virtue
+by itself. Modern driver stacks are not accepted as unquestionable foundations.
+Heavy graphical shells are not required to make a computer useful.
+
+The preferred path is direct, explicit and minimal: memory that can be examined,
+hardware interfaces that can be understood, and a system that does not hide
+its state behind layers of presentation.
+
+This is an experimental direction, not a claim that every device is supported.
+Where hardware access is unavailable or unsafe, the system must say so.
+Unknown state is better than invented certainty.</pre>
+</section>
 <footer id="community"><span>NEUTRALZIL</span><span>© 2026</span></footer></div>
-<div class="system-status" aria-label="System status">MEM: 640K&nbsp; | &nbsp;IRQ 14: IDLE</div>
-<script>const c=document.getElementById('clock'),u=document.getElementById('uptime');let n=0;function tick(){c.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});n++;u.textContent=new Date(n*1000).toISOString().slice(11,19)}tick();setInterval(tick,1000);const links=[...document.querySelectorAll('nav a')];const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))}),{rootMargin:'-35% 0px -55% 0px'});['home','system','core','download','docs','roadmap','community'].forEach(id=>{const e=document.getElementById(id);if(e)obs.observe(e)});document.querySelectorAll('.record-close').forEach((btn,i)=>btn.addEventListener('click',()=>{const card=btn.closest('.record');card.classList.toggle(i===1?'moved-b':'moved-a')}));</script></body></html>
+<div class="log-window" id="log-window" hidden role="dialog" aria-modal="true" aria-label="Live system log">
+  <div class="log-head"><span>TTY1 // LIVE SYSTEM LOG</span><button id="close-log" type="button">[ X ]</button></div>
+  <pre id="log-stream" class="log-stream"></pre>
+  <div class="log-foot">FOLLOWING LOCAL SESSION // ESC TO CLOSE</div>
+</div>\n<div class="system-status" aria-label="System status">MEM: 640K&nbsp; | &nbsp;IRQ 14: IDLE</div>
+<script>
+const clockEl=document.getElementById('clock');
+const links=[...document.querySelectorAll('nav a')];
+const observed=['home','memdump','nodes','download','manual'];
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))}),{rootMargin:'-30% 0px -55% 0px'});
+observed.forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el)});
+const started=performance.now();let ticks=0;const memOut=document.getElementById('mem-output');
+function fmtTime(ms){const n=Math.floor(ms/1000);return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':')}
+function updateRuntime(){
+  ticks++;
+  const heap=performance.memory?Math.round(performance.memory.usedJSHeapSize/1024):null;
+  memOut.textContent='WEB_REV: 2026.12.12-DEV\nOS_RELEASE: neutralzil-0.1.0\nPAGE_UPTIME: '+fmtTime(performance.now()-started)+'\nCORE_TICKS: '+String(ticks).padStart(8,'0')+' (UI TIMER)\nJS_HEAP_USED: '+(heap===null?'NOT EXPOSED BY THIS BROWSER':heap+' KB')+'\nPHYSICAL_MEMORY: NOT EXPOSED TO BROWSER\nKERNEL_MEMORY_MAP: NOT ACCESSIBLE FROM WEB PAGE';
+  if(clockEl)clockEl.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});
+}
+updateRuntime();setInterval(updateRuntime,1000);
+const logWindow=document.getElementById('log-window'),logStream=document.getElementById('log-stream');
+let logCount=0,logTimer=null;
+function logLine(message){const t=new Date().toLocaleTimeString('en-GB',{hour12:false});logStream.textContent+='['+t+'] '+message+'\n';logStream.scrollTop=logStream.scrollHeight}
+async function refreshNodes(){
+ const out=document.getElementById('nodes-output'),meta=document.getElementById('nodes-meta');
+ try{
+  const response=await fetch('https://api.github.com/repos/zssg74190-wq/TDA/branches?per_page=100',{cache:'no-store'});
+  if(!response.ok)throw new Error('GitHub API HTTP '+response.status);
+  const branches=await response.json();
+  meta.textContent='REMOTE REPOSITORY RESPONDED // '+branches.length+' BRANCHES // '+new Date().toLocaleTimeString('en-GB',{hour12:false});
+  out.textContent=branches.map(b=>b.name.padEnd(34,' ')+' '+b.commit.sha.slice(0,12)).join('\n')+'\n\nSOURCE: api.github.com/repos/zssg74190-wq/TDA/branches';
+ }catch(e){meta.textContent='REMOTE QUERY FAILED // '+e.message;out.textContent='NO LIVE DATA';}
+}
+refreshNodes();setInterval(refreshNodes,60000);
+async function openLog(){
+ logWindow.hidden=false;logStream.textContent='';logLine('TTY1 attached');logLine('Browser runtime initialized');logLine('Physical memory map: inaccessible from browser sandbox');
+ logLine('Local UI timer started');
+ try{
+  const r=await fetch('https://api.github.com/repos/zssg74190-wq/TDA/releases/tags/neutralzil-0.1.0',{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const release=await r.json();logLine('GitHub release query: OK // '+release.tag_name);
+  logLine('Release assets: '+release.assets.length);
+  const iso=release.assets.find(a=>a.name==='NeutralZil.iso');
+  if(iso)logLine('NeutralZil.iso: '+iso.size+' bytes // '+(iso.digest||'digest unavailable'));
+ }catch(e){logLine('GitHub release query failed: '+e.message)}
+ logLine('No hardware ports scanned: browser security boundary');
+ if(logTimer)clearInterval(logTimer);
+ logTimer=setInterval(()=>{logCount++;logLine('UI HEARTBEAT // tick '+logCount)},3000);
+}
+function closeLog(){logWindow.hidden=true;if(logTimer){clearInterval(logTimer);logTimer=null}}
+document.getElementById('open-log').addEventListener('click',openLog);
+document.getElementById('close-log').addEventListener('click',closeLog);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLog()});
+</script></body></html>
