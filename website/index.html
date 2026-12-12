@@ -498,6 +498,24 @@ body:after{opacity:.42!important;box-shadow:inset 0 0 170px #000!important}
 @keyframes stormClouds{0%{transform:translate(-4%,2%) scale(1);opacity:.28}35%{transform:translate(3%,-3%) scale(1.12);opacity:.68}70%{transform:translate(-2%,3%) scale(1.08);opacity:.42}100%{transform:translate(4%,-1%) scale(1.16);opacity:.72}}
 @keyframes stormBreak{0%,48%,100%{transform:translateX(0);opacity:.2}49%{transform:translateX(-18px);opacity:.62}50%{transform:translateX(11px);opacity:.38}51%{transform:translateX(-4px);opacity:.55}52%{transform:translateX(0);opacity:.24}77%{transform:translateX(0);opacity:.18}78%{transform:translateX(22px);opacity:.72}79%{transform:translateX(-9px);opacity:.32}80%{transform:translateX(0);opacity:.26}}
 @keyframes stormImage{0%,82%,100%{transform:scale(1.07) translate(0,0)}83%{transform:scale(1.1) translate(-9px,2px);filter:grayscale(1) brightness(.13) contrast(2.1)}84%{transform:scale(1.07) translate(5px,-2px)}85%{transform:scale(1.07) translate(0,0)}93%{transform:scale(1.07) translate(0,0)}94%{transform:scale(1.09) translate(4px,1px)}95%{transform:scale(1.07)}}
+
+/* RESTORE THE ACTUAL BACKDROP; replace storm wash with monochrome signal dots */
+.art{filter:grayscale(1) brightness(.56) contrast(1.22)!important;animation:stormImage 8s steps(1,end) infinite!important;transform:scale(1.045)!important;background-position:center 42%!important}
+.art:after{background:linear-gradient(90deg,#050606a8 0%,transparent 29%,transparent 72%,#05060666 100%),linear-gradient(0deg,#050606b8 0%,transparent 48%,#05060644 100%)!important}
+.storm-overlay{opacity:.20!important;mix-blend-mode:normal!important;filter:grayscale(1) contrast(1.2)!important}
+.noise{opacity:.12!important;mix-blend-mode:screen!important;animation:dotFlicker .12s steps(2,end) infinite!important;
+ background-image:radial-gradient(circle,#d2d0c8 0.65px,transparent .9px),radial-gradient(circle,#8e8c85 0.45px,transparent .8px)!important;
+ background-size:4px 4px,7px 7px!important;background-position:0 0,2px 3px!important}
+body:before{opacity:.19!important;mix-blend-mode:screen!important;
+ background-image:radial-gradient(circle,#d8d6ce 0.55px,transparent .9px),repeating-linear-gradient(0deg,transparent 0 3px,#c5c3bb16 4px,transparent 5px)!important;
+ background-size:5px 5px,100% 5px!important;animation:dotDrift .16s steps(2,end) infinite!important}
+body:after{opacity:.25!important;box-shadow:inset 0 0 145px #000!important}
+.hero:before{opacity:.28!important;filter:blur(30px) grayscale(1)!important}
+.hero:after{opacity:.25!important}
+.tint{display:block!important;opacity:.035!important;mix-blend-mode:screen!important}
+.title{color:#c8c7c0!important;text-shadow:1px 0 #777,-1px 0 #eee!important}
+@keyframes dotFlicker{0%,100%{opacity:.09}25%{opacity:.15}50%{opacity:.1}75%{opacity:.18}}
+@keyframes dotDrift{0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(-1px,1px)}}
 </style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute"><filter id="vga16" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="discrete" tableValues="0.05 0.42"/><feFuncG type="discrete" tableValues="0.06 0.38"/><feFuncB type="discrete" tableValues="0.07 0.22 0.42 0.62"/></feComponentTransfer></filter></svg><div class="noise"></div><svg class="storm-overlay" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><filter id="stormNoise"><feTurbulence type="fractalNoise" baseFrequency=".012 .075" numOctaves="3" seed="17" stitchTiles="stitch"><animate attributeName="baseFrequency" dur="19s" values=".008 .05;.018 .11;.006 .035;.014 .09;.008 .05" repeatCount="indefinite"/></feTurbulence><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncG type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncB type="gamma" amplitude="1.15" exponent="1.7" offset="0"/><feFuncA type="table" tableValues="0 .48"/></feComponentTransfer></filter><rect width="100%" height="100%" filter="url(#stormNoise)"/></svg><header><span>REMOTE SESSION 04</span><span id="clock">00:00:00</span></header><div class="shell"><section class="hero" id="home"><div class="art"></div><div class="flashburst"></div><div class="tint"></div><div class="grid"></div>
 <aside class="leftnav"><div class="brand">NEUTRALZIL <em>OS</em></div><nav><a class="active" href="#home">Home</a><a href="#status">Session</a><a href="#nodes">Nodes</a><a href="#download">Releases</a><a href="#manual">Manual</a></nav></aside>
 
