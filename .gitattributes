@@ -1,0 +1,2 @@
+# Keep the website source, but exclude it from GitHub language statistics.
+website/index.html linguist-detectable=false
